@@ -25,6 +25,20 @@ size and constraints, turn limit, outcome when a deck runs out or the limit is r
 | Outcome when a deck runs out | engine | The player who cannot replace a knocked-out card loses; both at once: decided by health | Provisional | |
 | Max decks per user | `game.deck.max-per-user` | 10 | Decided | From #57 |
 
+## Advanced mode (engine `AdvancedRuleSet`)
+
+| Value | Provisional value | Status | Rationale |
+|---|---|---|---|
+| First striker | A seeded coin, kept while the same two cards face each other | Provisional | Speed used to decide it: any speed advantage, even of one point, meant always striking first, which made fast classes dominate |
+| Dodge chance | 5% + 1% every 15 points of the defender's speed above the attacker's, from 0% to 40% | Provisional | Speed now pays off through dodging (750 vs 300 → 35%, 750 vs 500 → 21.7%) |
+| Critical chance | 5% + 0.035% per point of critical, up to 40% | Provisional | Unchanged |
+| Critical damage | ×2 | Provisional | With ×1.5 a high critical could not make up for the low attack of the Specialisti |
+| Damage variance | 85%–115% of the attack | Provisional | Unchanged |
+
+Card stats follow the class profiles in `application/src/main/resources/catalog/README.md`. With these rules, 2000
+simulated matches per pair of single-class decks (same rarity, no faction bonus) give every class an average score
+between about 43% and 56%.
+
 ## Economy: open values (SWD_EC01 #13, SWD_EC02 #9)
 
 Credit values live in `application.properties` (`game.credits.*`); pack prices and contents in

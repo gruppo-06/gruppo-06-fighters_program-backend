@@ -11,10 +11,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 242,
-        "def": 712,
-        "vel": 550,
-        "crt": 550
+        "atk": 267,
+        "def": 676,
+        "vel": 490,
+        "crt": 255
       },
       "copy": "Lucas è cresciuto a Salvador, in Brasile, dove ha iniziato a praticare la Capoeira fin da bambino.",
       "image": {
@@ -33,10 +33,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 245,
-        "def": 652,
-        "vel": 550,
-        "crt": 550
+        "atk": 255,
+        "def": 658,
+        "vel": 500,
+        "crt": 250
       },
       "copy": "Camila è una giovane pugile cubana cresciuta in una famiglia di atleti.",
       "image": {
@@ -55,10 +55,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 229,
-        "def": 638,
-        "vel": 550,
-        "crt": 575
+        "atk": 255,
+        "def": 608,
+        "vel": 510,
+        "crt": 245
       },
       "copy": "Il suo stile spettacolare e il suo atteggiamento teatrale gli hanno permesso di conquistare un enorme seguito di appassionati.",
       "image": {
@@ -77,10 +77,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 223,
-        "def": 658,
-        "vel": 550,
-        "crt": 550
+        "atk": 255,
+        "def": 608,
+        "vel": 490,
+        "crt": 255
       },
       "copy": "Tomás è un maestro di arti marziali originario della regione del Cauca.",
       "image": {
@@ -99,10 +99,10 @@
       "rarity": "Leggendaria",
       "firstDelivery": true,
       "stats": {
-        "atk": 259,
-        "def": 718,
-        "vel": 550,
-        "crt": 550
+        "atk": 283,
+        "def": 687,
+        "vel": 520,
+        "crt": 240
       },
       "copy": "Valentina ha accettato, recuperando completamente le proprie capacità fisiche.",
       "image": {
@@ -121,10 +121,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 278,
-        "def": 505,
-        "vel": 850,
-        "crt": 400
+        "atk": 265,
+        "def": 441,
+        "vel": 750,
+        "crt": 250
       },
       "copy": "Jean sfrutta soprattutto la precisione tecnica e il controllo della distanza, evitando movimenti inutili.",
       "image": {
@@ -144,9 +144,9 @@
       "firstDelivery": true,
       "stats": {
         "atk": 265,
-        "def": 490,
-        "vel": 850,
-        "crt": 400
+        "def": 408,
+        "vel": 765,
+        "crt": 245
       },
       "copy": "Elena lavorava come guida alpina e specialista nel recupero di persone disperse sulle Ande.",
       "image": {
@@ -165,10 +165,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 257,
-        "def": 465,
-        "vel": 850,
-        "crt": 400
+        "atk": 255,
+        "def": 392,
+        "vel": 735,
+        "crt": 255
       },
       "copy": "Partecipa al torneo con l'obiettivo di individuare i responsabili del programma e recuperare ulteriori prove.",
       "image": {
@@ -188,9 +188,9 @@
       "firstDelivery": true,
       "stats": {
         "atk": 252,
-        "def": 475,
-        "vel": 850,
-        "crt": 400
+        "def": 396,
+        "vel": 780,
+        "crt": 240
       },
       "copy": "Bruno è un ex impiegato finanziario che lavorava per una potente corporazione internazionale.",
       "image": {
@@ -209,10 +209,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 209,
-        "def": 838,
-        "vel": 500,
-        "crt": 850
+        "atk": 229,
+        "def": 656,
+        "vel": 510,
+        "crt": 941
       },
       "copy": "Gabriel lavorava come tecnico specializzato nella manutenzione delle grandi infrastrutture del Canale di Panama.",
       "image": {
@@ -231,10 +231,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 193,
-        "def": 830,
-        "vel": 500,
-        "crt": 900
+        "atk": 221,
+        "def": 632,
+        "vel": 490,
+        "crt": 979
       },
       "copy": "Daniela è un'ingegnera mineraria che ha trascorso gran parte della propria carriera nelle gigantesche miniere del deserto di Atacama.",
       "image": {
@@ -253,10 +253,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 185,
-        "def": 805,
-        "vel": 500,
-        "crt": 850
+        "atk": 210,
+        "def": 614,
+        "vel": 520,
+        "crt": 922
       },
       "copy": "Sofia è una ricercatrice specializzata nello sviluppo di materiali biologici destinati alla protezione degli ecosistemi tropicali.",
       "image": {
@@ -275,10 +275,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 318,
-        "def": 680,
-        "vel": 250,
-        "crt": 650
+        "atk": 339,
+        "def": 632,
+        "vel": 294,
+        "crt": 255
       },
       "copy": "Beatriz è un'ex campionessa di Jiu-Jitsu brasiliano conosciuta per la propria corporatura eccezionalmente robusta.",
       "image": {
@@ -297,10 +297,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 306,
-        "def": 646,
-        "vel": 250,
-        "crt": 700
+        "atk": 323,
+        "def": 614,
+        "vel": 312,
+        "crt": 240
       },
       "copy": "Héctor è un ex giocatore professionista di baseball, celebre per la straordinaria potenza dei suoi colpi.",
       "image": {
@@ -319,10 +319,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 213,
-        "def": 837,
-        "vel": 400,
-        "crt": 450
+        "atk": 255,
+        "def": 823,
+        "vel": 294,
+        "crt": 255
       },
       "copy": "Lucía ha accettato per ottenere i finanziamenti necessari a migliorare i sistemi di sicurezza delle comunità montane.",
       "image": {
@@ -341,10 +341,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 209,
-        "def": 855,
-        "vel": 400,
-        "crt": 450
+        "atk": 252,
+        "def": 832,
+        "vel": 312,
+        "crt": 240
       },
       "copy": "Marcus è un ex tecnico del suono che ha lavorato per anni nella manutenzione di grandi impianti audio e sistemi di comunicazione.",
       "image": {

@@ -11,10 +11,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 257,
-        "def": 672,
-        "vel": 550,
-        "crt": 550
+        "atk": 267,
+        "def": 676,
+        "vel": 500,
+        "crt": 250
       },
       "copy": "Discendente di una famiglia di maestri di karate, Daichi considera il combattimento una forma di perfezionamento spirituale.",
       "image": {
@@ -33,10 +33,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 235,
-        "def": 678,
-        "vel": 550,
-        "crt": 550
+        "atk": 265,
+        "def": 632,
+        "vel": 500,
+        "crt": 250
       },
       "copy": "Nato in un quartiere popolare di Torino, Nico è un giovane kickboxer che sogna di diventare famoso.",
       "image": {
@@ -55,10 +55,10 @@
       "rarity": "Leggendaria",
       "firstDelivery": true,
       "stats": {
-        "atk": 281,
-        "def": 540,
-        "vel": 850,
-        "crt": 400
+        "atk": 280,
+        "def": 448,
+        "vel": 735,
+        "crt": 255
       },
       "copy": "Ren appartiene a un'antica famiglia di samurai che ha continuato a tramandare le proprie tradizioni anche nell'era delle megacorporazioni.",
       "image": {
@@ -77,10 +77,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 270,
-        "def": 520,
-        "vel": 850,
-        "crt": 400
+        "atk": 267,
+        "def": 436,
+        "vel": 750,
+        "crt": 250
       },
       "copy": "Un tempo agente di un servizio d'intelligence britannico, Adrian è diventato una spia privata per le più importanti corporazioni del mondo.",
       "image": {
@@ -99,10 +99,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 257,
-        "def": 500,
-        "vel": 850,
-        "crt": 450
+        "atk": 265,
+        "def": 408,
+        "vel": 750,
+        "crt": 250
       },
       "copy": "Luc è un ex agente operativo di una corporazione specializzata in armamenti sperimentali.",
       "image": {
@@ -121,10 +121,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 247,
-        "def": 485,
-        "vel": 850,
-        "crt": 400
+        "atk": 252,
+        "def": 396,
+        "vel": 765,
+        "crt": 245
       },
       "copy": "Yuna è cresciuta in una famiglia che custodisce antiche tecniche marziali coreane.",
       "image": {
@@ -143,10 +143,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 250,
-        "def": 480,
-        "vel": 850,
-        "crt": 400
+        "atk": 252,
+        "def": 396,
+        "vel": 735,
+        "crt": 255
       },
       "copy": "Tiago è cresciuto nei quartieri portuali di Lisbona, sopravvivendo attraverso contrabbando e lavori per organizzazioni criminali.",
       "image": {
@@ -165,10 +165,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 197,
-        "def": 888,
-        "vel": 500,
-        "crt": 850
+        "atk": 225,
+        "def": 670,
+        "vel": 510,
+        "crt": 941
       },
       "copy": "Mason è un ex militare che, dopo una missione disastrosa, ha deciso di lavorare per una compagnia di sicurezza privata.",
       "image": {
@@ -187,10 +187,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 199,
-        "def": 813,
-        "vel": 500,
-        "crt": 850
+        "atk": 216,
+        "def": 645,
+        "vel": 490,
+        "crt": 979
       },
       "copy": "Lena è un'ingegnera specializzata nello sviluppo di armi avanzate.",
       "image": {
@@ -209,10 +209,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 189,
-        "def": 789,
+        "atk": 206,
+        "def": 626,
         "vel": 500,
-        "crt": 850
+        "crt": 960
       },
       "copy": "Erik era un operatore specializzato nella sorveglianza di installazioni militari nell'Europa settentrionale.",
       "image": {
@@ -231,10 +231,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 181,
-        "def": 822,
+        "atk": 212,
+        "def": 608,
         "vel": 500,
-        "crt": 850
+        "crt": 960
       },
       "copy": "Tara è un'ex operatrice delle forze speciali, esperta di missioni nei territori desertici australiani.",
       "image": {
@@ -253,10 +253,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 312,
-        "def": 680,
-        "vel": 250,
-        "crt": 750
+        "atk": 339,
+        "def": 632,
+        "vel": 300,
+        "crt": 250
       },
       "copy": "Noah lavorava come minatore nel Québec.",
       "image": {
@@ -275,10 +275,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 309,
-        "def": 639,
-        "vel": 250,
-        "crt": 700
+        "atk": 323,
+        "def": 614,
+        "vel": 306,
+        "crt": 245
       },
       "copy": "Darius era una superstar del wrestling, celebre per la propria forza e per le spettacolari mosse eseguite sul ring.",
       "image": {
@@ -297,10 +297,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 209,
-        "def": 855,
-        "vel": 400,
-        "crt": 450
+        "atk": 250,
+        "def": 840,
+        "vel": 306,
+        "crt": 245
       },
       "copy": "Aino è una veterana delle operazioni di soccorso nelle regioni artiche.",
       "image": {
@@ -319,10 +319,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 206,
-        "def": 864,
-        "vel": 400,
-        "crt": 450
+        "atk": 250,
+        "def": 840,
+        "vel": 294,
+        "crt": 255
       },
       "copy": "Maia lavorava nelle squadre di risposta alle catastrofi naturali, specializzandosi nel recupero di persone intrappolate in edifici crollati.",
       "image": {
@@ -341,10 +341,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 202,
-        "def": 882,
-        "vel": 400,
-        "crt": 450
+        "atk": 248,
+        "def": 848,
+        "vel": 300,
+        "crt": 250
       },
       "copy": "Evelyn è un'ex guardia del corpo corporativa, specializzata nella protezione di dirigenti e ricercatori.",
       "image": {
