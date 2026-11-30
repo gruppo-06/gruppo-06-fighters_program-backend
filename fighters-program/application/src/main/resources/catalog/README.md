@@ -45,5 +45,9 @@ Tier values of a Comune card:
   - tempo: up to ±4% of speed traded for the same share of critical (faster or more precise).
 - Within the same rarity, a higher tier is at least 15% above a lower one, and cards of the same class and rarity stay
   within 15% of each other: `CardClassBalanceTest` checks both rules.
-- The critical tiers are far apart because a critical hit only adds 50% damage and its chance caps at 40%: with a
-  smaller gap the Specialisti could not make up for their low attack.
+- How the stats play in the advanced mode: a seeded coin decides who strikes first; speed only makes a strike easier to
+  dodge (5% plus 1% every 15 points of speed above the attacker's, up to 40%); a critical hit deals double damage, with
+  a chance of 5% plus 0.035% per point of critical, up to 40%. The critical tiers are far apart so that the Specialisti
+  make up for their low attack.
+- With these rules, simulated matches between single-class decks of the same rarity end with every class winning
+  between about 43% and 56% on average, while each class still has favourable and unfavourable matchups.
