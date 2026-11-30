@@ -233,11 +233,13 @@ public final class MatchEngine {
                 return;
             }
             PlayerState loser = ownDefense < opponentDefense ? owner : opponent;
-            pendingEvents.add(event(owner, effect, EffectEventKind.TIME_UP_KNOCKOUT, loser.inPlay().card().name(), 0,
-                    beforeStrikes));
+            PlayerState survivor = loser == owner ? opponent : owner;
+            int healthLost = loser.takeDamage(survivor.inPlay().card().attack());
+            pendingEvents.add(event(owner, effect, EffectEventKind.TIME_UP_KNOCKOUT, loser.inPlay().card().name(),
+                    healthLost, beforeStrikes));
             loser.knockOut();
             List<EffectCard> played = replaceIfKnockedOut(loser);
-            resolveInstantEffects(loser, loser == owner ? opponent : owner, played, beforeStrikes);
+            resolveInstantEffects(loser, survivor, played, beforeStrikes);
         }
 
         private void healAfterKnockout(PlayerState player, FighterRound own, FighterRound opponent) {
@@ -262,10 +264,15 @@ public final class MatchEngine {
 
         private int applyHealthDamage(RoundResult round) {
             return switch (round.outcome()) {
-                case FIRST_KNOCKED_OUT -> one.takeDamage(duel.healthDamage(round.second(), round.first()));
-                case SECOND_KNOCKED_OUT -> two.takeDamage(duel.healthDamage(round.first(), round.second()));
+                case FIRST_KNOCKED_OUT -> knockoutDamage(one, duel.healthDamage(round.second(), round.first()));
+                case SECOND_KNOCKED_OUT -> knockoutDamage(two, duel.healthDamage(round.first(), round.second()));
                 case DOUBLE_KNOCKOUT, NO_KNOCKOUT -> 0;
             };
+        }
+
+        private static int knockoutDamage(PlayerState loser, int damage) {
+            boolean comesBack = loser.inPlay().has(EffectType.REMATCH);
+            return comesBack ? 0 : loser.takeDamage(damage);
         }
 
         private MatchOutcome exhaustedDeckOutcome() {
