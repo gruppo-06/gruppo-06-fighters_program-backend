@@ -30,6 +30,13 @@ public class FriendService {
                 .toList();
     }
 
+    public Friend friendOf(long userId, String nickname) {
+        long otherId = userDirectory.findIdByNickname(nickname)
+                .orElseThrow(() -> new NotFoundException("User not found: " + nickname));
+        Friendship friendship = acceptedFriendship(userId, otherId, nickname);
+        return new Friend(otherId, nickname, friendship.getAcceptedAt());
+    }
+
     public FriendRequests requests(long userId) {
         List<FriendRequestView> incoming = friendshipRepository
                 .findByAddresseeIdAndStatusOrderByCreatedAtDesc(userId, Status.PENDING).stream()
@@ -84,10 +91,13 @@ public class FriendService {
     public void remove(long userId, String nickname) {
         long otherId = userDirectory.findIdByNickname(nickname)
                 .orElseThrow(() -> new NotFoundException("User not found: " + nickname));
-        Friendship friendship = friendshipRepository.findBetween(userId, otherId)
+        friendshipRepository.delete(acceptedFriendship(userId, otherId, nickname));
+    }
+
+    private Friendship acceptedFriendship(long userId, long otherId, String nickname) {
+        return friendshipRepository.findBetween(userId, otherId)
                 .filter(candidate -> candidate.getStatus() == Status.ACCEPTED)
                 .orElseThrow(() -> new NotFoundException("You are not friends with " + nickname));
-        friendshipRepository.delete(friendship);
     }
 
     private FriendRequestView requestView(Friendship friendship, long userId) {
