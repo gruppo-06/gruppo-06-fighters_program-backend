@@ -1,12 +1,8 @@
 package it.fightersprogram.catalog.web;
 
-import java.util.concurrent.TimeUnit;
 
 import org.springframework.core.io.Resource;
-import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,8 +26,6 @@ import lombok.RequiredArgsConstructor;
 @Tag(name = "Catalog")
 public class CardImageController {
 
-    private static final CacheControl CACHE = CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic();
-
     private final CatalogService catalogService;
     private final CardImageStorage storage;
 
@@ -43,14 +37,6 @@ public class CardImageController {
                 .orElseThrow(() -> new NotFoundException("No illustration for card: " + code));
         StoredImage image = storage.load(fileName)
                 .orElseThrow(() -> new NotFoundException("Illustration file missing for card: " + code));
-        String etag = "\"" + image.size() + "-" + image.lastModified() + "\"";
-        if (etag.equals(ifNoneMatch)) {
-            return ResponseEntity.status(HttpStatus.NOT_MODIFIED).cacheControl(CACHE).eTag(etag).build();
-        }
-        return ResponseEntity.ok()
-                .cacheControl(CACHE)
-                .eTag(etag)
-                .contentType(MediaType.parseMediaType(image.contentType()))
-                .body(image.resource());
+        return ImageResponses.of(image, ifNoneMatch);
     }
 }
