@@ -66,7 +66,7 @@ class EffectMatchTest {
         int index = healedRound(result);
         TurnLog healed = round(result, index);
         EffectEvent event = event(healed, EffectEventKind.ARCADE_HEALED);
-        int expected = Math.min(150, 1000 - healed.fighterOne().defenseAfter());
+        int expected = Math.min(400, 1000 - healed.fighterOne().defenseAfter());
         assertEquals(expected, event.amount());
         int defenseNextRound = round(result, index + 1).fighterOne().defenseBefore();
         assertEquals(healed.fighterOne().defenseAfter() + expected, defenseNextRound);
@@ -86,8 +86,10 @@ class EffectMatchTest {
         TurnLog replaced = round(result, 2);
         assertEquals(RoundOutcome.FIRST_KNOCKED_OUT, knockedOut.outcome());
         event(knockedOut, EffectEventKind.REMATCH);
+        assertEquals(0, knockedOut.healthDamage());
+        assertEquals(5000, knockedOut.healthOneAfter());
         assertEquals(knockedOut.fighterOne().deckPosition(), back.fighterOne().deckPosition());
-        assertEquals(30, back.fighterOne().defenseBefore());
+        assertEquals(50, back.fighterOne().defenseBefore());
         assertNotEquals(back.fighterOne().deckPosition(), replaced.fighterOne().deckPosition());
     }
 
@@ -135,6 +137,8 @@ class EffectMatchTest {
         TurnLog played = round(result, index);
         EffectEvent knockout = event(played, EffectEventKind.TIME_UP_KNOCKOUT);
         assertEquals(played.fighterTwo().cardName(), knockout.cardName());
+        assertEquals(100, knockout.amount());
+        assertEquals(5000 - healthLostByTwoBefore(result, index) - 100, played.healthTwoAfter());
         assertNotEquals(played.fighterTwo().deckPosition(), round(result, index + 1).fighterTwo().deckPosition());
     }
 
@@ -202,6 +206,10 @@ class EffectMatchTest {
             }
         }
         return fail("No seed gives the wanted match");
+    }
+
+    private static int healthLostByTwoBefore(MatchResult result, int index) {
+        return index == 0 ? 0 : 5000 - round(result, index - 1).healthTwoAfter();
     }
 
     private static boolean isTimeUpAfterAKnockout(TurnLog turn) {
