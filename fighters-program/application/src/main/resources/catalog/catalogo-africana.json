@@ -11,10 +11,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 250,
-        "def": 692,
-        "vel": 550,
-        "crt": 550
+        "atk": 270,
+        "def": 670,
+        "vel": 500,
+        "crt": 250
       },
       "copy": "Musa è cresciuto in una famiglia di combattenti tradizionali, partecipando fin da giovane a competizioni locali.",
       "image": {
@@ -33,10 +33,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 245,
-        "def": 652,
-        "vel": 550,
-        "crt": 550
+        "atk": 263,
+        "def": 638,
+        "vel": 500,
+        "crt": 250
       },
       "copy": "Grazie alla sua agilità è diventata rapidamente una combattente molto popolare.",
       "image": {
@@ -55,10 +55,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 230,
-        "def": 638,
-        "vel": 550,
-        "crt": 550
+        "atk": 250,
+        "def": 620,
+        "vel": 510,
+        "crt": 245
       },
       "copy": "Kito ha accettato perché desidera conoscere altre forme di combattimento e migliorare ulteriormente la propria tecnica.",
       "image": {
@@ -77,10 +77,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 235,
-        "def": 625,
-        "vel": 550,
-        "crt": 550
+        "atk": 250,
+        "def": 620,
+        "vel": 490,
+        "crt": 255
       },
       "copy": "Ines è una campionessa professionista che ha dedicato tutta la propria vita alla competizione sportiva.",
       "image": {
@@ -99,10 +99,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 263,
-        "def": 535,
-        "vel": 850,
-        "crt": 400
+        "atk": 270,
+        "def": 432,
+        "vel": 750,
+        "crt": 250
       },
       "copy": "Yassin è cresciuto nei quartieri storici di Fès, dove ha iniziato a lavorare come ladro e contrabbandiere.",
       "image": {
@@ -121,10 +121,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 265,
-        "def": 490,
-        "vel": 850,
-        "crt": 400
+        "atk": 263,
+        "def": 412,
+        "vel": 750,
+        "crt": 250
       },
       "copy": "Aya era una specialista nella sicurezza informatica di una grande corporazione con sede ad Abidjan.",
       "image": {
@@ -143,10 +143,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 242,
-        "def": 495,
-        "vel": 850,
-        "crt": 400
+        "atk": 250,
+        "def": 400,
+        "vel": 765,
+        "crt": 245
       },
       "copy": "Nadir è un ex operatore di sicurezza specializzato nella protezione di installazioni energetiche nel Sahara.",
       "image": {
@@ -165,10 +165,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 203,
-        "def": 863,
+        "atk": 225,
+        "def": 670,
         "vel": 500,
-        "crt": 850
+        "crt": 960
       },
       "copy": "Salma è una fisica specializzata nello sviluppo di nuove tecnologie militari.",
       "image": {
@@ -187,10 +187,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 193,
-        "def": 830,
+        "atk": 218,
+        "def": 638,
         "vel": 500,
-        "crt": 900
+        "crt": 960
       },
       "copy": "Paulo lavorava come tecnico specializzato nella manutenzione di grandi infrastrutture portuali.",
       "image": {
@@ -209,10 +209,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 318,
-        "def": 680,
-        "vel": 250,
-        "crt": 650
+        "atk": 333,
+        "def": 645,
+        "vel": 300,
+        "crt": 250
       },
       "copy": "Jacob è stato successivamente invitato al torneo come rappresentante dei nuovi sistemi di potenziamento meccanico.",
       "image": {
@@ -231,10 +231,10 @@
       "rarity": "Leggendaria",
       "firstDelivery": true,
       "stats": {
-        "atk": 340,
-        "def": 734,
-        "vel": 250,
-        "crt": 700
+        "atk": 362,
+        "def": 687,
+        "vel": 300,
+        "crt": 250
       },
       "copy": "Ama è una donna dalla corporatura eccezionalmente robusta, dotata di una forza naturale molto superiore alla media.",
       "image": {
@@ -253,10 +253,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 312,
-        "def": 632,
-        "vel": 250,
-        "crt": 700
+        "atk": 320,
+        "def": 620,
+        "vel": 306,
+        "crt": 245
       },
       "copy": "Nia è cresciuta in una famiglia di atleti, sviluppando fin da giovane una statura eccezionale e una forza superiore alla media.",
       "image": {
@@ -275,10 +275,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 306,
-        "def": 646,
-        "vel": 250,
-        "crt": 700
+        "atk": 320,
+        "def": 620,
+        "vel": 294,
+        "crt": 255
       },
       "copy": "Malia lavorava come operatrice logistica in una grande struttura industriale.",
       "image": {
@@ -297,10 +297,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 296,
-        "def": 666,
-        "vel": 250,
-        "crt": 700
+        "atk": 317,
+        "def": 626,
+        "vel": 300,
+        "crt": 250
       },
       "copy": "Malick è nato in una famiglia di lottatori, mostrando fin dall'infanzia una crescita fisica fuori dal comune.",
       "image": {
@@ -319,10 +319,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 202,
-        "def": 882,
-        "vel": 400,
-        "crt": 450
+        "atk": 250,
+        "def": 840,
+        "vel": 300,
+        "crt": 250
       },
       "copy": "Neema lavorava come ranger in una grande riserva naturale della Tanzania.",
       "image": {
@@ -341,10 +341,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 205,
-        "def": 864,
-        "vel": 400,
-        "crt": 475
+        "atk": 252,
+        "def": 832,
+        "vel": 300,
+        "crt": 250
       },
       "copy": "Dopo aver abbandonato le competizioni, ha iniziato a insegnare ai giovani della propria regione.",
       "image": {
