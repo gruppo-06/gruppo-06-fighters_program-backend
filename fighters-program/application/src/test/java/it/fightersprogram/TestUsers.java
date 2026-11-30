@@ -13,8 +13,14 @@ import com.jayway.jsonpath.JsonPath;
 final class TestUsers {
 
     private static final String PASSWORD = "correct-horse-1";
+    static final String ADMIN_EMAIL = "admin@example.com";
+    private static final String ADMIN_PASSWORD = "test-admin-password-123";
 
     private TestUsers() {
+    }
+
+    static String loginAsAdmin(MockMvc mockMvc) throws Exception {
+        return loginWithCredentials(mockMvc, ADMIN_EMAIL, ADMIN_PASSWORD);
     }
 
     static String registerAndLogin(MockMvc mockMvc, String nickname) throws Exception {
@@ -40,15 +46,19 @@ final class TestUsers {
     }
 
     private static String login(MockMvc mockMvc, String nickname) throws Exception {
-        String email = email(nickname);
+        return loginWithCredentials(mockMvc, email(nickname), PASSWORD);
+    }
+
+    private static String loginWithCredentials(MockMvc mockMvc, String email, String password) throws Exception {
         String body = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
                 {"email": "%s", "password": "%s"}
-                """.formatted(email, PASSWORD))).andExpect(status().isOk()).andReturn().getResponse()
+                """.formatted(email, password))).andExpect(status().isOk()).andReturn().getResponse()
                 .getContentAsString();
         return "Bearer " + JsonPath.<String>read(body, "$.accessToken");
     }
 
     private static String email(String nickname) {
+
         return nickname + "@example.com";
     }
 }
