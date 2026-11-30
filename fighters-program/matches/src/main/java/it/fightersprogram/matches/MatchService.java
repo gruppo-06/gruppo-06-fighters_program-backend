@@ -4,6 +4,7 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -15,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.fightersprogram.catalog.CatalogCard;
 import it.fightersprogram.catalog.CatalogService;
+import it.fightersprogram.catalog.EffectCardService;
+import it.fightersprogram.catalog.EffectCardView;
 import it.fightersprogram.collection.DeckEntry;
 import it.fightersprogram.collection.DeckService;
 import it.fightersprogram.collection.DeckValidator;
@@ -44,11 +47,15 @@ public class MatchService {
     private static final TypeReference<List<SnapshotCard>> SNAPSHOT = new TypeReference<>() {
     };
 
+    private static final TypeReference<List<SnapshotEffect>> EFFECT_SNAPSHOT = new TypeReference<>() {
+    };
+
     private final MatchRepository matchRepository;
     private final UserDirectory userDirectory;
     private final DeckService deckService;
     private final DeckValidator deckValidator;
     private final CatalogService catalogService;
+    private final EffectCardService effectCardService;
     private final MatchSimulator simulator;
     private final AdvancedModeProperties advancedMode;
     private final JsonMapper jsonMapper;
@@ -89,17 +96,25 @@ public class MatchService {
         Match match = visibleMatch(userId, matchId);
         match.requireAcceptableBy(userId);
         List<DeckEntry> opponentCards = deckService.cardsOf(userId, request.deckId());
-        requireValidDeck(userId, opponentCards);
+        List<String> opponentEffectCodes = deckService.effectsOf(userId, request.deckId());
+        requireValidDeck(userId, opponentCards, opponentEffectCodes);
         List<DeckEntry> challengerCards = challengerCards(match);
+        List<String> challengerEffectCodes = deckService.effectsOf(match.getChallengerId(),
+                match.getChallengerDeckId());
 
         List<SnapshotCard> challengerDeck = snapshot(challengerCards);
         List<SnapshotCard> opponentDeck = snapshot(opponentCards);
+        List<SnapshotEffect> challengerEffects = effectSnapshot(challengerEffectCodes);
+        List<SnapshotEffect> opponentEffects = effectSnapshot(opponentEffectCodes);
         long seed = seeds.nextLong();
-        MatchResult result = simulator.simulate(challengerDeck, opponentDeck, seed, match.getMode());
+        MatchResult result = simulator.simulate(challengerDeck, challengerEffects, opponentDeck, opponentEffects, seed,
+                match.getMode());
         Long winnerId = winnerOf(match, result.outcome());
 
         match.finish(userId, request.deckId(), winnerId, seed, jsonMapper.writeValueAsString(result.log()),
                 jsonMapper.writeValueAsString(challengerDeck), jsonMapper.writeValueAsString(opponentDeck));
+        match.recordEffects(jsonMapper.writeValueAsString(challengerEffects),
+                jsonMapper.writeValueAsString(opponentEffects));
         events.publishEvent(new MatchFinished(match.getId(), winnerId));
         return toReplay(match);
     }
@@ -149,20 +164,21 @@ public class MatchService {
 
     private Match createChallenge(long userId, long opponentId, long deckId, GameMode mode) {
         Match match = Match.challenge(userId, opponentId, deckId, mode);
-        requireValidDeck(userId, deckService.cardsOf(userId, deckId));
+        requireValidDeck(userId, deckService.cardsOf(userId, deckId), deckService.effectsOf(userId, deckId));
         return matchRepository.save(match);
     }
 
     private List<DeckEntry> challengerCards(Match match) {
         List<DeckEntry> cards = deckService.cardsOf(match.getChallengerId(), match.getChallengerDeckId());
-        if (!deckValidator.validate(match.getChallengerId(), cards).isEmpty()) {
+        List<String> effects = deckService.effectsOf(match.getChallengerId(), match.getChallengerDeckId());
+        if (!deckValidator.validate(match.getChallengerId(), cards, effects).isEmpty()) {
             throw new ConflictException("The challenger's deck is no longer valid: the challenge must be cancelled");
         }
         return cards;
     }
 
-    private void requireValidDeck(long userId, List<DeckEntry> cards) {
-        List<Violation> violations = deckValidator.validate(userId, cards);
+    private void requireValidDeck(long userId, List<DeckEntry> cards, List<String> effects) {
+        List<Violation> violations = deckValidator.validate(userId, cards, effects);
         if (!violations.isEmpty()) {
             throw new UnprocessableException("INVALID_DECK", "The deck breaks the game rules",
                     violations.stream().map(violation -> violation.code() + ": " + violation.message()).toList());
@@ -182,6 +198,15 @@ public class MatchService {
             }
         }
         return deck;
+    }
+
+    private List<SnapshotEffect> effectSnapshot(List<String> codes) {
+        Map<String, EffectCardView> effects = effectCardService.findByCodes(codes);
+        return codes.stream()
+                .map(effects::get)
+                .filter(Objects::nonNull)
+                .map(effect -> new SnapshotEffect(effect.code(), effect.name(), effect.type()))
+                .toList();
     }
 
     private static Long winnerOf(Match match, MatchOutcome outcome) {
@@ -207,6 +232,11 @@ public class MatchService {
                 isFinished ? jsonMapper.readValue(match.getChallengerDeckSnapshot(), SNAPSHOT) : null,
                 isFinished ? jsonMapper.readValue(match.getOpponentDeckSnapshot(), SNAPSHOT) : null,
                 isFinished ? jsonMapper.readValue(match.getLog(), MatchLog.class) : null,
-                match.getMode().name());
+                match.getMode().name(),
+                effectsOf(match.getChallengerEffectSnapshot()), effectsOf(match.getOpponentEffectSnapshot()));
+    }
+
+    private List<SnapshotEffect> effectsOf(String snapshot) {
+        return snapshot == null ? null : jsonMapper.readValue(snapshot, EFFECT_SNAPSHOT);
     }
 }
