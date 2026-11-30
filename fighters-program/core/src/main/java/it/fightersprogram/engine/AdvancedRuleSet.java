@@ -49,7 +49,8 @@ public final class AdvancedRuleSet implements RuleSet {
     }
 
     public static double dodgeChance(int defenderSpeed, int attackerSpeed) {
-        double chance = MINIMUM_DODGE_CHANCE + ((double) defenderSpeed - attackerSpeed) / SPEED_POINTS_PER_DODGE_PERCENT;
+        double speedAdvantage = (double) defenderSpeed - attackerSpeed;
+        double chance = MINIMUM_DODGE_CHANCE + speedAdvantage / SPEED_POINTS_PER_DODGE_PERCENT;
         return clamp(chance, 0.0, MAXIMUM_DODGE_CHANCE);
     }
 
