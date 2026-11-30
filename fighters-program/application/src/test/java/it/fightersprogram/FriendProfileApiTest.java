@@ -94,6 +94,8 @@ class FriendProfileApiTest {
                 .andExpect(jsonPath("$.decks[0].cardCount", is(10)))
                 .andExpect(jsonPath("$.decks[0].cards", hasSize(10)))
                 .andExpect(jsonPath("$.decks[0].cards[0].name").isNotEmpty())
+                .andExpect(jsonPath("$.decks[0].cards[0].vel").isNumber())
+                .andExpect(jsonPath("$.decks[0].cards[0].crt").isNumber())
                 .andExpect(jsonPath("$.decks[1].matchesPlayed", is(1)))
                 .andExpect(jsonPath("$.decks[1].wins", is(0)));
     }
