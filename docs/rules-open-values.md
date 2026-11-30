@@ -11,7 +11,7 @@ size and constraints, turn limit, outcome when a deck runs out or the limit is r
 
 | Value | Property | Provisional value | Status | Rationale |
 |---|---|---|---|---|
-| Starting health | `game.rules.starting-health` | 500 | Provisional | 2000 simulated matches on the 80 delivered Fighters (1 Leg, 2 Epic, 3 Rare, 4 Common per deck): 9.5 turns on average, 92% end by health, no draws |
+| Starting health | `game.rules.starting-health` | 1500 | Provisional | A player has far more health than a fighter (about 2.4 times a medium one), so a match runs through most of the deck and the effect cards shuffled into it actually come up: 4000 simulated matches with the rebalanced catalog last 15 turns, 81% end by health, 19% by an exhausted deck. With 500 a match lasted 5 turns and an effect card came up in only 28% of them |
 | Deck size | `game.deck.size` | 10 | Provisional | The DSG documents mention 95 cards per player including the 15 Effect cards of the advanced mode, composition still open; the delivered catalog has 80 Fighters, so 10 keeps a match short and readable in the replay |
 | Max copies of one card | `game.deck.max-copies` | 2 | Provisional | Variety in the deck while still allowing a favourite card twice |
 | Max Epic cards | `game.deck.max-epic` | 2 | Provisional | Only 3 Epic per faction exist |
