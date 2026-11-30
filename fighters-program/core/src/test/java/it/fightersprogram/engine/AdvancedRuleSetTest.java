@@ -15,9 +15,11 @@ class AdvancedRuleSetTest {
 
     @Test
     void calculatesDodgeChanceWithinTheAllowedRange() {
-        assertEquals(17.0, AdvancedRuleSet.dodgeChance(850, 250));
-        assertEquals(0.0, AdvancedRuleSet.dodgeChance(250, 850));
-        assertEquals(25.0, AdvancedRuleSet.dodgeChance(1000, 0));
+        assertEquals(5.0, AdvancedRuleSet.dodgeChance(500, 500));
+        assertEquals(25.0, AdvancedRuleSet.dodgeChance(800, 500));
+        assertEquals(35.0, AdvancedRuleSet.dodgeChance(750, 300));
+        assertEquals(0.0, AdvancedRuleSet.dodgeChance(300, 750));
+        assertEquals(40.0, AdvancedRuleSet.dodgeChance(1000, 0));
         assertEquals(0.0, AdvancedRuleSet.dodgeChance(0, 1000));
     }
 
