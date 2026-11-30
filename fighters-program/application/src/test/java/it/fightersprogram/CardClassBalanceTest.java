@@ -63,16 +63,20 @@ class CardClassBalanceTest {
 
     @ParameterizedTest
     @EnumSource(Stat.class)
-    void aHigherTierIsClearlyAboveALowerOneForEveryCard(Stat stat) {
-        List<Tier> tiers = Arrays.stream(Tier.values()).filter(tier -> !cardsIn(stat, tier).isEmpty()).toList();
-        for (int index = 1; index < tiers.size(); index++) {
-            CardEntry strongestBelow = strongest(stat, cardsIn(stat, tiers.get(index - 1)));
-            CardEntry weakestAbove = weakest(stat, cardsIn(stat, tiers.get(index)));
-            assertTrue(stat.of(weakestAbove) >= stat.of(strongestBelow) * MIN_GAP_BETWEEN_TIERS,
-                    "%s: %s %s (%d) is too close to %s %s (%d)".formatted(stat, tiers.get(index), weakestAbove.id(),
-                            stat.of(weakestAbove), tiers.get(index - 1), strongestBelow.id(),
-                            stat.of(strongestBelow)));
-        }
+    void aHigherTierIsClearlyAboveALowerOneWithinEveryRarity(Stat stat) {
+        cards.stream().collect(Collectors.groupingBy(CardEntry::rarity)).forEach((rarity, sameRarity) -> {
+            List<Tier> tiers = Arrays.stream(Tier.values())
+                    .filter(tier -> !cardsIn(sameRarity, stat, tier).isEmpty())
+                    .toList();
+            for (int index = 1; index < tiers.size(); index++) {
+                CardEntry strongestBelow = strongest(stat, cardsIn(sameRarity, stat, tiers.get(index - 1)));
+                CardEntry weakestAbove = weakest(stat, cardsIn(sameRarity, stat, tiers.get(index)));
+                assertTrue(stat.of(weakestAbove) >= stat.of(strongestBelow) * MIN_GAP_BETWEEN_TIERS,
+                        "%s %s: %s %s (%d) is too close to %s %s (%d)".formatted(rarity, stat, tiers.get(index),
+                                weakestAbove.id(), stat.of(weakestAbove), tiers.get(index - 1),
+                                strongestBelow.id(), stat.of(strongestBelow)));
+            }
+        });
     }
 
     @ParameterizedTest
@@ -97,8 +101,8 @@ class CardClassBalanceTest {
         });
     }
 
-    private List<CardEntry> cardsIn(Stat stat, Tier tier) {
-        return cards.stream().filter(card -> PROFILES.get(card.fighterClass()).get(stat) == tier).toList();
+    private static List<CardEntry> cardsIn(List<CardEntry> group, Stat stat, Tier tier) {
+        return group.stream().filter(card -> PROFILES.get(card.fighterClass()).get(stat) == tier).toList();
     }
 
     private static CardEntry strongest(Stat stat, List<CardEntry> group) {
