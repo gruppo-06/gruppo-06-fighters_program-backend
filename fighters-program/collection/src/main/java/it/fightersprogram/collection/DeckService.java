@@ -46,6 +46,12 @@ public class DeckService {
                 .toList();
     }
 
+    public List<DeckDetail> findDeckDetails(long userId) {
+        return deckRepository.findByUserIdOrderByCreatedAtAscIdAsc(userId).stream()
+                .map(this::toDetail)
+                .toList();
+    }
+
     public Optional<OpponentDeck> randomValidDeckExcluding(long userId) {
         List<Long> owners = new ArrayList<>(deckRepository.findPlayerIdsWithDecksExcept(userId));
         Collections.shuffle(owners);
