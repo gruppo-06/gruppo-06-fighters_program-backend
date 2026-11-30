@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 
 class AdvancedRuleSetTest {
@@ -26,15 +29,38 @@ class AdvancedRuleSetTest {
     }
 
     @Test
-    void fasterFighterStrikesFirst() {
+    void speedDoesNotDecideWhoStrikesFirst() {
         FighterCard faster = card("AA01", 100, 1000, 850, 0);
         FighterCard slower = card("AA02", 100, 1000, 250, 0);
-        RuleSet.Duel duel = new AdvancedRuleSet(RULES, false).startMatch(42L);
+        Set<Boolean> fasterStruckFirst = new HashSet<>();
 
-        RoundResult result = duel.resolve(FighterInPlay.enter(faster), FighterInPlay.enter(slower));
+        for (long seed = 0; seed < 50; seed++) {
+            RoundResult result = new AdvancedRuleSet(RULES, false).startMatch(seed)
+                    .resolve(FighterInPlay.enter(faster), FighterInPlay.enter(slower));
+            assertTrue(result.first().struckFirst() != result.second().struckFirst());
+            fasterStruckFirst.add(result.first().struckFirst());
+        }
 
-        assertTrue(result.first().struckFirst());
-        assertFalse(result.second().struckFirst());
+        assertEquals(Set.of(true, false), fasterStruckFirst);
+    }
+
+    @Test
+    void aCriticalHitDealsDoubleDamage() {
+        FighterCard precise = card("AA01", 100, 1000, 500, 1000);
+        FighterCard target = card("AA02", 1, 1000, 500, 0);
+        int criticalHits = 0;
+
+        for (long seed = 0; seed < 50; seed++) {
+            FighterRound strike = new AdvancedRuleSet(RULES, false).startMatch(seed)
+                    .resolve(FighterInPlay.enter(precise), FighterInPlay.enter(target)).first();
+            if (strike.criticalHit()) {
+                criticalHits++;
+                assertTrue(strike.damageDealt() >= Math.round(0.85 * 100 * 2), "damage " + strike.damageDealt());
+                assertTrue(strike.damageDealt() <= Math.round(1.15 * 100 * 2), "damage " + strike.damageDealt());
+            }
+        }
+
+        assertTrue(criticalHits > 0);
     }
 
     @Test
@@ -67,11 +93,13 @@ class AdvancedRuleSetTest {
 
     @Test
     void aKnockoutByTheFirstStrikerPreventsTheSecondFighterFromStrikingBack() {
-        FighterCard faster = card("AA01", 1000, 1000, 1000, 0);
-        FighterCard slower = card("AA02", 100, 100, 0, 0);
-        RuleSet.Duel duel = new AdvancedRuleSet(RULES, false).startMatch(42L);
-
-        RoundResult result = duel.resolve(FighterInPlay.enter(faster), FighterInPlay.enter(slower));
+        FighterCard striker = card("AA01", 1000, 1000, 1000, 0);
+        FighterCard fragile = card("AA02", 100, 100, 0, 0);
+        RoundResult result = null;
+        for (long seed = 0; result == null || !result.first().struckFirst(); seed++) {
+            result = new AdvancedRuleSet(RULES, false).startMatch(seed)
+                    .resolve(FighterInPlay.enter(striker), FighterInPlay.enter(fragile));
+        }
 
         assertEquals(RoundOutcome.SECOND_KNOCKED_OUT, result.outcome());
         assertEquals(100, result.first().damageDealt());
@@ -102,11 +130,11 @@ class AdvancedRuleSetTest {
 
         if (result.first().damageDealt() > 0) {
             assertTrue(result.first().damageDealt() >= Math.round(0.85 * 100));
-            assertTrue(result.first().damageDealt() <= Math.round(1.15 * 100 * 1.5));
+            assertTrue(result.first().damageDealt() <= Math.round(1.15 * 100 * 2));
         }
         if (result.second().damageDealt() > 0) {
             assertTrue(result.second().damageDealt() >= Math.round(0.85 * 100));
-            assertTrue(result.second().damageDealt() <= Math.round(1.15 * 100 * 1.5));
+            assertTrue(result.second().damageDealt() <= Math.round(1.15 * 100 * 2));
         }
     }
 
