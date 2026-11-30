@@ -37,8 +37,8 @@ public record FighterLog(
     public FighterLog(int deckPosition, String cardCode, String cardName, Faction faction, boolean hasFactionAdvantage,
             int printedAttack, int effectiveAttack, int damageDealt, int defenseBefore, int defenseAfter,
             boolean struckFirst, boolean dodged, boolean criticalHit) {
-        this(deckPosition, cardCode, cardName, faction, hasFactionAdvantage, printedAttack, effectiveAttack, damageDealt,
-                defenseBefore, defenseAfter, struckFirst, dodged, criticalHit, 1, 0, 0, List.of());
+        this(deckPosition, cardCode, cardName, faction, hasFactionAdvantage, printedAttack, effectiveAttack,
+                damageDealt, defenseBefore, defenseAfter, struckFirst, dodged, criticalHit, 1, 0, 0, List.of());
     }
 
     public FighterLog(int deckPosition, String cardCode, String cardName, Faction faction, boolean hasFactionAdvantage,

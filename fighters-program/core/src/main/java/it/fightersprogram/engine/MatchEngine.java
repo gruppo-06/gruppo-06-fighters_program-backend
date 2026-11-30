@@ -337,7 +337,10 @@ public final class MatchEngine {
         }
 
         CardRef inPlayRef() {
-            return inPlay == null ? null : new CardRef(inPlaySlot.position(), inPlay.card().code(), inPlay.card().name());
+            if (inPlay == null) {
+                return null;
+            }
+            return new CardRef(inPlaySlot.position(), inPlay.card().code(), inPlay.card().name());
         }
 
         List<EffectCard> drawFighter() {

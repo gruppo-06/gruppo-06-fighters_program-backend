@@ -68,7 +68,8 @@ class EffectMatchTest {
         EffectEvent event = event(healed, EffectEventKind.ARCADE_HEALED);
         int expected = Math.min(150, 1000 - healed.fighterOne().defenseAfter());
         assertEquals(expected, event.amount());
-        assertEquals(healed.fighterOne().defenseAfter() + expected, round(result, index + 1).fighterOne().defenseBefore());
+        int defenseNextRound = round(result, index + 1).fighterOne().defenseBefore();
+        assertEquals(healed.fighterOne().defenseAfter() + expected, defenseNextRound);
     }
 
     @Test
@@ -125,8 +126,7 @@ class EffectMatchTest {
 
         MatchResult result = firstMatch(one, two, rules(2, 5000),
                 match -> match.log().deckOneOrder().indexOf("EF-TIME_UP") == 1
-                        && match.log().turns().stream().anyMatch(turn -> turn.outcome() == RoundOutcome.FIRST_KNOCKED_OUT
-                                && turn.effects().stream().anyMatch(e -> e.kind() == EffectEventKind.TIME_UP_KNOCKOUT)));
+                        && match.log().turns().stream().anyMatch(EffectMatchTest::isTimeUpAfterAKnockout));
 
         int index = IntStream.range(0, result.log().turns().size())
                 .filter(i -> round(result, i).effects().stream()
@@ -202,6 +202,11 @@ class EffectMatchTest {
             }
         }
         return fail("No seed gives the wanted match");
+    }
+
+    private static boolean isTimeUpAfterAKnockout(TurnLog turn) {
+        return turn.outcome() == RoundOutcome.FIRST_KNOCKED_OUT
+                && turn.effects().stream().anyMatch(e -> e.kind() == EffectEventKind.TIME_UP_KNOCKOUT);
     }
 
     private static int healedRound(MatchResult result) {
