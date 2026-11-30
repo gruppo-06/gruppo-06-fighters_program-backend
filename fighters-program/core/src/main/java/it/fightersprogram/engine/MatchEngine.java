@@ -19,6 +19,10 @@ import java.util.stream.Stream;
 public final class MatchEngine {
 
     private static final long EFFECT_PLACEMENT_STREAM = 0x94D049BB133111EBL;
+    private static final long EFFECT_RANDOM_STREAM = 0xBF58476D1CE4E5B9L;
+    private static final int MAX_ROUNDS_PER_TURN = 200;
+    private static final List<EffectType> INSTANT_EFFECTS = List.of(EffectType.RANDOM_CHARACTER, EffectType.MATCH_UP,
+            EffectType.COMBO_BREAKER, EffectType.TIME_UP);
 
     private final TurnNarrator narrator = new TurnNarrator();
 
@@ -87,6 +91,7 @@ public final class MatchEngine {
         private final PlayerState one;
         private final PlayerState two;
         private final RuleSet.Duel duel;
+        private final SplittableRandom effectRandom;
         private final List<TurnLog> turns = new ArrayList<>();
         private final List<EffectEvent> pendingEvents = new ArrayList<>();
 
@@ -97,11 +102,14 @@ public final class MatchEngine {
             this.one = one;
             this.two = two;
             this.duel = ruleSet.startMatch(seed);
+            this.effectRandom = new SplittableRandom(seed ^ EFFECT_RANDOM_STREAM);
         }
 
         MatchResult play() {
-            pendingEvents.addAll(one.drawFighter(true));
-            pendingEvents.addAll(two.drawFighter(true));
+            List<EffectCard> playedByOne = draw(one, true);
+            List<EffectCard> playedByTwo = draw(two, true);
+            resolveInstantEffects(one, two, playedByOne, true);
+            resolveInstantEffects(two, one, playedByTwo, true);
             if (!one.hasCardInPlay() || !two.hasCardInPlay()) {
                 return finish(exhaustedDeckOutcome(), MatchEndReason.DECK_EXHAUSTED, 0);
             }
@@ -121,21 +129,135 @@ public final class MatchEngine {
         private void playTurn(int turn) {
             int roundNumber = 0;
             RoundResult round;
+            boolean isTurnOver;
             do {
                 roundNumber++;
                 round = duel.resolve(one.inPlay(), two.inPlay());
                 FighterLog fighterOne = one.recordRound(round.first(), round.second(), turn);
                 FighterLog fighterTwo = two.recordRound(round.second(), round.first(), turn);
+                two.takeDamage(round.first().directHealthDamage());
+                one.takeDamage(round.second().directHealthDamage());
                 int healthDamage = applyHealthDamage(round);
+                healAfterKnockout(one, round.first(), round.second());
+                healAfterKnockout(two, round.second(), round.first());
                 boolean isMatchOver = one.isDefeated() || two.isDefeated();
-                CardRef replacementOne = isMatchOver ? null : one.replaceIfKnockedOut(pendingEvents);
-                CardRef replacementTwo = isMatchOver ? null : two.replaceIfKnockedOut(pendingEvents);
+                int entriesOne = one.entries();
+                int entriesTwo = two.entries();
+                if (!isMatchOver) {
+                    List<EffectCard> playedByOne = replaceIfKnockedOut(one);
+                    List<EffectCard> playedByTwo = replaceIfKnockedOut(two);
+                    resolveInstantEffects(one, two, playedByOne, false);
+                    resolveInstantEffects(two, one, playedByTwo, false);
+                }
+                CardRef replacementOne = one.entries() == entriesOne ? null : one.inPlayRef();
+                CardRef replacementTwo = two.entries() == entriesTwo ? null : two.inPlayRef();
                 TurnLog turnLog = new TurnLog(turn, roundNumber, fighterOne, fighterTwo, round.outcome(),
                         healthDamage, one.health(), two.health(), replacementOne, replacementTwo,
                         List.copyOf(pendingEvents), "");
                 pendingEvents.clear();
                 turns.add(turnLog.withNarration(narrator.narrate(turnLog)));
-            } while (round.outcome() == RoundOutcome.NO_KNOCKOUT);
+                isTurnOver = round.outcome() != RoundOutcome.NO_KNOCKOUT || isMatchOver
+                        || replacementOne != null || replacementTwo != null
+                        || !one.hasCardInPlay() || !two.hasCardInPlay() || roundNumber == MAX_ROUNDS_PER_TURN;
+            } while (!isTurnOver);
+        }
+
+        private List<EffectCard> draw(PlayerState player, boolean beforeStrikes) {
+            List<EffectCard> played = player.drawFighter();
+            played.forEach(effect -> pendingEvents.add(event(player, effect, EffectEventKind.PLAYED,
+                    player.inPlay().card().name(), 0, beforeStrikes)));
+            return played;
+        }
+
+        private List<EffectCard> replaceIfKnockedOut(PlayerState player) {
+            if (!player.hasCardInPlay() || player.inPlay().remainingDefense() > 0) {
+                return List.of();
+            }
+            FighterInPlay knockedOut = player.inPlay();
+            EffectCard rematch = knockedOut.effectOf(EffectType.REMATCH);
+            if (rematch != null) {
+                int defense = EffectRules.share(knockedOut.card().defense(), EffectRules.REMATCH_DEFENSE_SHARE);
+                player.comeBack(defense, rematch);
+                pendingEvents.add(event(player, rematch, EffectEventKind.REMATCH, knockedOut.card().name(), defense,
+                        false));
+                return List.of();
+            }
+            EffectCard continueCard = knockedOut.effectOf(EffectType.CONTINUE);
+            if (continueCard != null && effectRandom.nextDouble() < EffectRules.CONTINUE_CHANCE) {
+                player.returnToDeck(effectRandom);
+                pendingEvents.add(event(player, continueCard, EffectEventKind.CONTINUED, knockedOut.card().name(), 0,
+                        false));
+            }
+            return draw(player, false);
+        }
+
+        private void resolveInstantEffects(PlayerState owner, PlayerState opponent, List<EffectCard> played,
+                boolean beforeStrikes) {
+            for (EffectCard effect : played) {
+                if (!owner.hasCardInPlay() || !INSTANT_EFFECTS.contains(effect.type())) {
+                    continue;
+                }
+                owner.removeEffect(effect);
+                switch (effect.type()) {
+                    case RANDOM_CHARACTER -> {
+                        if (owner.swapWithRandomFighter(effectRandom)) {
+                            pendingEvents.add(event(owner, effect, EffectEventKind.CHARACTER_SWAPPED,
+                                    owner.inPlay().card().name(), 0, beforeStrikes));
+                        }
+                    }
+                    case MATCH_UP -> {
+                        owner.swapDrawPiles(opponent);
+                        pendingEvents.add(event(owner, effect, EffectEventKind.DECKS_SWAPPED,
+                                owner.inPlay().card().name(), 0, beforeStrikes));
+                    }
+                    case COMBO_BREAKER -> {
+                        if (opponent.hasCardInPlay() && !opponent.inPlay().effects().isEmpty()) {
+                            opponent.clearEffects();
+                            pendingEvents.add(event(owner, effect, EffectEventKind.EFFECTS_CANCELLED,
+                                    opponent.inPlay().card().name(), 0, beforeStrikes));
+                        }
+                    }
+                    case TIME_UP -> timeUp(owner, opponent, effect, beforeStrikes);
+                    default -> throw new IllegalStateException("Not an instant effect: " + effect.type());
+                }
+            }
+        }
+
+        private void timeUp(PlayerState owner, PlayerState opponent, EffectCard effect, boolean beforeStrikes) {
+            if (!opponent.hasCardInPlay()) {
+                return;
+            }
+            int ownDefense = owner.inPlay().remainingDefense();
+            int opponentDefense = opponent.inPlay().remainingDefense();
+            if (ownDefense == opponentDefense) {
+                return;
+            }
+            PlayerState loser = ownDefense < opponentDefense ? owner : opponent;
+            pendingEvents.add(event(owner, effect, EffectEventKind.TIME_UP_KNOCKOUT, loser.inPlay().card().name(), 0,
+                    beforeStrikes));
+            loser.knockOut();
+            List<EffectCard> played = replaceIfKnockedOut(loser);
+            resolveInstantEffects(loser, loser == owner ? opponent : owner, played, beforeStrikes);
+        }
+
+        private void healAfterKnockout(PlayerState player, FighterRound own, FighterRound opponent) {
+            if (own.isKnockedOut() || !opponent.isKnockedOut() || !player.inPlay().has(EffectType.ARCADE_CHALLENGE)) {
+                return;
+            }
+            FighterInPlay fighter = player.inPlay();
+            int maxDefense = fighter.card().defense();
+            int healed = Math.min(EffectRules.share(maxDefense, EffectRules.ARCADE_CHALLENGE_HEALED_SHARE),
+                    maxDefense - fighter.remainingDefense());
+            if (healed > 0) {
+                player.heal(healed);
+                pendingEvents.add(event(player, fighter.effectOf(EffectType.ARCADE_CHALLENGE),
+                        EffectEventKind.ARCADE_HEALED, fighter.card().name(), healed, false));
+            }
+        }
+
+        private static EffectEvent event(PlayerState player, EffectCard effect, EffectEventKind kind, String cardName,
+                int amount, boolean beforeStrikes) {
+            return new EffectEvent(player.side(), effect.code(), effect.name(), kind, cardName, amount, beforeStrikes);
         }
 
         private int applyHealthDamage(RoundResult round) {
@@ -176,17 +298,22 @@ public final class MatchEngine {
 
         private final PlayerSide side;
         private final List<String> deckOrder;
-        private final Deque<Slot> drawPile;
+        private Deque<Slot> drawPile;
         private final Map<Slot, CardStatistics> statistics = new LinkedHashMap<>();
         private Slot inPlaySlot;
         private FighterInPlay inPlay;
         private int health;
+        private int entries;
 
         PlayerState(PlayerSide side, List<Slot> slots, int startingHealth) {
             this.side = side;
             this.deckOrder = slots.stream().map(Slot::code).toList();
             this.drawPile = new ArrayDeque<>(slots);
             this.health = startingHealth;
+        }
+
+        PlayerSide side() {
+            return side;
         }
 
         FighterInPlay inPlay() {
@@ -197,6 +324,10 @@ public final class MatchEngine {
             return health;
         }
 
+        int entries() {
+            return entries;
+        }
+
         boolean isDefeated() {
             return health == 0;
         }
@@ -205,7 +336,11 @@ public final class MatchEngine {
             return inPlay != null;
         }
 
-        List<EffectEvent> drawFighter(boolean beforeStrikes) {
+        CardRef inPlayRef() {
+            return inPlay == null ? null : new CardRef(inPlaySlot.position(), inPlay.card().code(), inPlay.card().name());
+        }
+
+        List<EffectCard> drawFighter() {
             List<EffectCard> effects = new ArrayList<>();
             while (!drawPile.isEmpty()) {
                 Slot slot = drawPile.poll();
@@ -213,42 +348,97 @@ public final class MatchEngine {
                     effects.add(slot.effect());
                     continue;
                 }
-                inPlaySlot = slot;
-                inPlay = FighterInPlay.enter(slot.fighter(), effects);
-                return effects.stream()
-                        .map(effect -> new EffectEvent(side, effect.code(), effect.name(), EffectEventKind.PLAYED,
-                                slot.fighter().name(), 0, beforeStrikes))
-                        .toList();
+                enter(slot, FighterInPlay.enter(slot.fighter(), effects));
+                return effects;
             }
             inPlaySlot = null;
             inPlay = null;
             return List.of();
         }
 
+        private void enter(Slot slot, FighterInPlay fighter) {
+            inPlaySlot = slot;
+            inPlay = fighter;
+            entries++;
+        }
+
+        void comeBack(int defense, EffectCard usedEffect) {
+            enter(inPlaySlot, new FighterInPlay(inPlay.card(), defense, without(inPlay.effects(), usedEffect), 0));
+        }
+
+        void returnToDeck(SplittableRandom random) {
+            List<Slot> pile = new ArrayList<>(drawPile);
+            pile.add(random.nextInt(pile.size() + 1), inPlaySlot);
+            drawPile = new ArrayDeque<>(pile);
+        }
+
+        boolean swapWithRandomFighter(SplittableRandom random) {
+            List<Slot> pile = new ArrayList<>(drawPile);
+            List<Integer> fighterIndexes = new ArrayList<>();
+            for (int index = 0; index < pile.size(); index++) {
+                if (!pile.get(index).isEffect()) {
+                    fighterIndexes.add(index);
+                }
+            }
+            if (fighterIndexes.isEmpty()) {
+                return false;
+            }
+            int chosen = fighterIndexes.get(random.nextInt(fighterIndexes.size()));
+            Slot incoming = pile.set(chosen, inPlaySlot);
+            drawPile = new ArrayDeque<>(pile);
+            enter(incoming, FighterInPlay.enter(incoming.fighter(), inPlay.effects()));
+            return true;
+        }
+
+        void swapDrawPiles(PlayerState other) {
+            Deque<Slot> own = drawPile;
+            drawPile = other.drawPile;
+            other.drawPile = own;
+        }
+
+        void removeEffect(EffectCard effect) {
+            inPlay = new FighterInPlay(inPlay.card(), inPlay.remainingDefense(), without(inPlay.effects(), effect),
+                    inPlay.roundsInPlay());
+        }
+
+        void clearEffects() {
+            inPlay = new FighterInPlay(inPlay.card(), inPlay.remainingDefense(), List.of(), inPlay.roundsInPlay());
+        }
+
+        void knockOut() {
+            inPlay = new FighterInPlay(inPlay.card(), 0, inPlay.effects(), inPlay.roundsInPlay());
+        }
+
+        void heal(int amount) {
+            inPlay = new FighterInPlay(inPlay.card(), inPlay.remainingDefense() + amount, inPlay.effects(),
+                    inPlay.roundsInPlay());
+        }
+
         FighterLog recordRound(FighterRound own, FighterRound opponent, int turn) {
             statistics.computeIfAbsent(inPlaySlot, slot -> new CardStatistics(turn)).record(own, opponent);
-            inPlay = new FighterInPlay(own.card(), own.defenseAfter(), inPlay.effects(), inPlay.roundsInPlay() + 1);
+            List<String> activeEffects = inPlay.effects().stream().map(EffectCard::code).toList();
+            List<EffectCard> remainingEffects = inPlay.effects();
+            for (EffectType used : own.usedEffects()) {
+                remainingEffects = without(remainingEffects, inPlay.effectOf(used));
+            }
+            inPlay = new FighterInPlay(own.card(), own.defenseAfter(), remainingEffects, inPlay.roundsInPlay() + 1);
             FighterCard card = own.card();
             return new FighterLog(inPlaySlot.position(), card.code(), card.name(), card.faction(),
                     own.hasFactionAdvantage(), card.attack(), own.effectiveAttack(), own.damageDealt(),
-                    own.defenseBefore(), own.defenseAfter(), own.struckFirst(), own.dodged(), own.criticalHit());
+                    own.defenseBefore(), own.defenseAfter(), own.struckFirst(), own.dodged(), own.criticalHit(),
+                    own.hits(), own.reflectedDamage(), own.directHealthDamage(), activeEffects);
+        }
+
+        private static List<EffectCard> without(List<EffectCard> effects, EffectCard removed) {
+            List<EffectCard> remaining = new ArrayList<>(effects);
+            remaining.remove(removed);
+            return remaining;
         }
 
         int takeDamage(int damage) {
             int applied = Math.min(damage, health);
             health -= applied;
             return applied;
-        }
-
-        CardRef replaceIfKnockedOut(List<EffectEvent> events) {
-            if (inPlay.remainingDefense() > 0) {
-                return null;
-            }
-            events.addAll(drawFighter(false));
-            if (inPlay == null) {
-                return null;
-            }
-            return new CardRef(inPlaySlot.position(), inPlay.card().code(), inPlay.card().name());
         }
 
         List<String> deckOrder() {

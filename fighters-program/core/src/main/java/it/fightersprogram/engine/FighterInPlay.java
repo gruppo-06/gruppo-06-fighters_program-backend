@@ -33,6 +33,10 @@ public record FighterInPlay(FighterCard card, int remainingDefense, List<EffectC
     }
 
     public boolean has(EffectType type) {
-        return effects.stream().anyMatch(effect -> effect.type() == type);
+        return effectOf(type) != null;
+    }
+
+    public EffectCard effectOf(EffectType type) {
+        return effects.stream().filter(effect -> effect.type() == type).findFirst().orElse(null);
     }
 }

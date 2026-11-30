@@ -27,11 +27,11 @@ public final class TurnNarrator {
         boolean advanced = turn.fighterOne().struckFirst() || turn.fighterTwo().struckFirst();
         addInitiative(lines, turn);
         if (advanced && turn.fighterTwo().struckFirst()) {
-            addStrike(lines, turn.fighterTwo(), turn.fighterOne(), advanced);
-            addStrike(lines, turn.fighterOne(), turn.fighterTwo(), advanced);
+            addStrike(lines, turn.fighterTwo(), turn.fighterOne(), PLAYER_ONE, advanced);
+            addStrike(lines, turn.fighterOne(), turn.fighterTwo(), PLAYER_TWO, advanced);
         } else {
-            addStrike(lines, turn.fighterOne(), turn.fighterTwo(), advanced);
-            addStrike(lines, turn.fighterTwo(), turn.fighterOne(), advanced);
+            addStrike(lines, turn.fighterOne(), turn.fighterTwo(), PLAYER_TWO, advanced);
+            addStrike(lines, turn.fighterTwo(), turn.fighterOne(), PLAYER_ONE, advanced);
         }
         addKnockout(lines, turn);
         addReplacement(lines, PLAYER_ONE, turn.replacementOne());
@@ -66,17 +66,26 @@ public final class TurnNarrator {
         }
     }
 
-    private void addStrike(List<String> lines, FighterLog attacker, FighterLog defender, boolean advanced) {
+    private void addStrike(List<String> lines, FighterLog attacker, FighterLog defender, int defendingPlayer,
+            boolean advanced) {
         if (advanced && !attacker.struckFirst() && attacker.defenseAfter() == 0) {
             return;
+        }
+        if (attacker.hits() > 1) {
+            lines.add(format("combo", attacker.cardName(), attacker.hits()));
         }
         if (attacker.criticalHit()) {
             lines.add(format("critical", attacker.cardName()));
         }
         if (defender.dodged()) {
             lines.add(format("dodge", defender.cardName(), attacker.cardName()));
+        } else if (attacker.directHealthDamage() > 0) {
+            lines.add(format("directHealth", attacker.cardName(), defendingPlayer, attacker.directHealthDamage()));
         } else {
             lines.add(strike(attacker, defender));
+        }
+        if (defender.reflectedDamage() > 0) {
+            lines.add(format("reflected", defender.cardName(), defender.reflectedDamage(), attacker.cardName()));
         }
     }
 
