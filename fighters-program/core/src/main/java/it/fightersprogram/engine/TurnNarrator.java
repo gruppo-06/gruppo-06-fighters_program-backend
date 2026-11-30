@@ -21,6 +21,7 @@ public final class TurnNarrator {
 
     public String narrate(TurnLog turn) {
         List<String> lines = new ArrayList<>();
+        addEffects(lines, turn, true);
         addFactionAdvantage(lines, turn.fighterOne());
         addFactionAdvantage(lines, turn.fighterTwo());
         boolean advanced = turn.fighterOne().struckFirst() || turn.fighterTwo().struckFirst();
@@ -35,7 +36,19 @@ public final class TurnNarrator {
         addKnockout(lines, turn);
         addReplacement(lines, PLAYER_ONE, turn.replacementOne());
         addReplacement(lines, PLAYER_TWO, turn.replacementTwo());
+        addEffects(lines, turn, false);
         return String.join("\n", lines);
+    }
+
+    private void addEffects(List<String> lines, TurnLog turn, boolean beforeStrikes) {
+        turn.effects().stream()
+                .filter(event -> event.beforeStrikes() == beforeStrikes)
+                .forEach(event -> lines.add(effect(event)));
+    }
+
+    private String effect(EffectEvent event) {
+        int player = event.player() == PlayerSide.ONE ? PLAYER_ONE : PLAYER_TWO;
+        return format("effect." + event.kind().name(), player, event.effectName(), event.cardName(), event.amount());
     }
 
     private void addFactionAdvantage(List<String> lines, FighterLog fighter) {

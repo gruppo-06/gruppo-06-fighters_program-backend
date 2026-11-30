@@ -1,15 +1,24 @@
 package it.fightersprogram.engine;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.SplittableRandom;
 import java.util.stream.Stream;
 
 /**
  * Plays a match and records it round by round. End rules still provisional until SWD_EN01 (#11): a player who must
  * replace a knocked-out card with an empty deck loses (both at once: decided by health); at the turn limit the
  * healthier player wins, equal health is a draw.
+ *
+ * <p>Effect cards are shuffled among the fighters: a drawn effect card is played on the fighter drawn right after it.
  */
 public final class MatchEngine {
+
+    private static final long EFFECT_PLACEMENT_STREAM = 0x94D049BB133111EBL;
 
     private final TurnNarrator narrator = new TurnNarrator();
 
@@ -18,12 +27,21 @@ public final class MatchEngine {
     }
 
     public MatchResult play(List<FighterCard> deckOne, List<FighterCard> deckTwo, long seed, RuleSet ruleSet) {
+        return play(PlayerDeck.fightersOnly(deckOne), PlayerDeck.fightersOnly(deckTwo), seed, ruleSet);
+    }
+
+    public MatchResult play(PlayerDeck deckOne, PlayerDeck deckTwo, long seed, RuleSet ruleSet) {
         BaseRules rules = ruleSet.rules();
-        requireDeckSize(deckOne, rules, "one");
-        requireDeckSize(deckTwo, rules, "two");
+        requireDeckSize(deckOne.fighters(), rules, "one");
+        requireDeckSize(deckTwo.fighters(), rules, "two");
         DeckShuffler shuffler = new DeckShuffler(seed);
-        PlayerState one = new PlayerState(PlayerSide.ONE, shuffler.shuffle(deckOne), rules.startingHealth());
-        PlayerState two = new PlayerState(PlayerSide.TWO, shuffler.shuffle(deckTwo), rules.startingHealth());
+        List<FighterCard> fightersOne = shuffler.shuffle(deckOne.fighters());
+        List<FighterCard> fightersTwo = shuffler.shuffle(deckTwo.fighters());
+        SplittableRandom placement = new SplittableRandom(seed ^ EFFECT_PLACEMENT_STREAM);
+        PlayerState one = new PlayerState(PlayerSide.ONE, slots(fightersOne, deckOne.effects(), placement),
+                rules.startingHealth());
+        PlayerState two = new PlayerState(PlayerSide.TWO, slots(fightersTwo, deckTwo.effects(), placement),
+                rules.startingHealth());
         return new Match(seed, ruleSet, one, two).play();
     }
 
@@ -31,6 +49,33 @@ public final class MatchEngine {
         if (deck.size() != rules.deckSize()) {
             throw new IllegalArgumentException("Deck of player " + player + " must have " + rules.deckSize()
                     + " cards, got " + deck.size());
+        }
+    }
+
+    private static List<Slot> slots(List<FighterCard> shuffledFighters, List<EffectCard> effects,
+            SplittableRandom placement) {
+        List<Object> cards = new ArrayList<>(shuffledFighters);
+        for (EffectCard effect : effects) {
+            cards.add(placement.nextInt(cards.size() + 1), effect);
+        }
+        List<Slot> slots = new ArrayList<>();
+        for (int position = 0; position < cards.size(); position++) {
+            Object card = cards.get(position);
+            slots.add(card instanceof EffectCard effect
+                    ? new Slot(position, null, effect)
+                    : new Slot(position, (FighterCard) card, null));
+        }
+        return slots;
+    }
+
+    private record Slot(int position, FighterCard fighter, EffectCard effect) {
+
+        boolean isEffect() {
+            return effect != null;
+        }
+
+        String code() {
+            return isEffect() ? effect.code() : fighter.code();
         }
     }
 
@@ -43,6 +88,7 @@ public final class MatchEngine {
         private final PlayerState two;
         private final RuleSet.Duel duel;
         private final List<TurnLog> turns = new ArrayList<>();
+        private final List<EffectEvent> pendingEvents = new ArrayList<>();
 
         Match(long seed, RuleSet ruleSet, PlayerState one, PlayerState two) {
             this.seed = seed;
@@ -54,6 +100,11 @@ public final class MatchEngine {
         }
 
         MatchResult play() {
+            pendingEvents.addAll(one.drawFighter(true));
+            pendingEvents.addAll(two.drawFighter(true));
+            if (!one.hasCardInPlay() || !two.hasCardInPlay()) {
+                return finish(exhaustedDeckOutcome(), MatchEndReason.DECK_EXHAUSTED, 0);
+            }
             for (int turn = 1; turn <= rules.maxTurns(); turn++) {
                 playTurn(turn);
                 if (one.isDefeated() || two.isDefeated()) {
@@ -77,10 +128,12 @@ public final class MatchEngine {
                 FighterLog fighterTwo = two.recordRound(round.second(), round.first(), turn);
                 int healthDamage = applyHealthDamage(round);
                 boolean isMatchOver = one.isDefeated() || two.isDefeated();
-                CardRef replacementOne = isMatchOver ? null : one.replaceIfKnockedOut();
-                CardRef replacementTwo = isMatchOver ? null : two.replaceIfKnockedOut();
+                CardRef replacementOne = isMatchOver ? null : one.replaceIfKnockedOut(pendingEvents);
+                CardRef replacementTwo = isMatchOver ? null : two.replaceIfKnockedOut(pendingEvents);
                 TurnLog turnLog = new TurnLog(turn, roundNumber, fighterOne, fighterTwo, round.outcome(),
-                        healthDamage, one.health(), two.health(), replacementOne, replacementTwo, "");
+                        healthDamage, one.health(), two.health(), replacementOne, replacementTwo,
+                        List.copyOf(pendingEvents), "");
+                pendingEvents.clear();
                 turns.add(turnLog.withNarration(narrator.narrate(turnLog)));
             } while (round.outcome() == RoundOutcome.NO_KNOCKOUT);
         }
@@ -122,18 +175,17 @@ public final class MatchEngine {
     private static final class PlayerState {
 
         private final PlayerSide side;
-        private final List<FighterCard> deck;
-        private final CardStatistics[] statistics;
-        private int inPlayPosition;
+        private final List<String> deckOrder;
+        private final Deque<Slot> drawPile;
+        private final Map<Slot, CardStatistics> statistics = new LinkedHashMap<>();
+        private Slot inPlaySlot;
         private FighterInPlay inPlay;
         private int health;
 
-        PlayerState(PlayerSide side, List<FighterCard> shuffledDeck, int startingHealth) {
+        PlayerState(PlayerSide side, List<Slot> slots, int startingHealth) {
             this.side = side;
-            this.deck = shuffledDeck;
-            this.statistics = new CardStatistics[shuffledDeck.size()];
-            this.inPlayPosition = 0;
-            this.inPlay = FighterInPlay.enter(shuffledDeck.getFirst());
+            this.deckOrder = slots.stream().map(Slot::code).toList();
+            this.drawPile = new ArrayDeque<>(slots);
             this.health = startingHealth;
         }
 
@@ -153,16 +205,33 @@ public final class MatchEngine {
             return inPlay != null;
         }
 
-        FighterLog recordRound(FighterRound own, FighterRound opponent, int turn) {
-            if (statistics[inPlayPosition] == null) {
-                statistics[inPlayPosition] = new CardStatistics(turn);
+        List<EffectEvent> drawFighter(boolean beforeStrikes) {
+            List<EffectCard> effects = new ArrayList<>();
+            while (!drawPile.isEmpty()) {
+                Slot slot = drawPile.poll();
+                if (slot.isEffect()) {
+                    effects.add(slot.effect());
+                    continue;
+                }
+                inPlaySlot = slot;
+                inPlay = FighterInPlay.enter(slot.fighter(), effects);
+                return effects.stream()
+                        .map(effect -> new EffectEvent(side, effect.code(), effect.name(), EffectEventKind.PLAYED,
+                                slot.fighter().name(), 0, beforeStrikes))
+                        .toList();
             }
-            statistics[inPlayPosition].record(own, opponent);
-            inPlay = new FighterInPlay(own.card(), own.defenseAfter());
+            inPlaySlot = null;
+            inPlay = null;
+            return List.of();
+        }
+
+        FighterLog recordRound(FighterRound own, FighterRound opponent, int turn) {
+            statistics.computeIfAbsent(inPlaySlot, slot -> new CardStatistics(turn)).record(own, opponent);
+            inPlay = new FighterInPlay(own.card(), own.defenseAfter(), inPlay.effects(), inPlay.roundsInPlay() + 1);
             FighterCard card = own.card();
-            return new FighterLog(inPlayPosition, card.code(), card.name(), card.faction(), own.hasFactionAdvantage(),
-                    card.attack(), own.effectiveAttack(), own.damageDealt(), own.defenseBefore(), own.defenseAfter(),
-                    own.struckFirst(), own.dodged(), own.criticalHit());
+            return new FighterLog(inPlaySlot.position(), card.code(), card.name(), card.faction(),
+                    own.hasFactionAdvantage(), card.attack(), own.effectiveAttack(), own.damageDealt(),
+                    own.defenseBefore(), own.defenseAfter(), own.struckFirst(), own.dodged(), own.criticalHit());
         }
 
         int takeDamage(int damage) {
@@ -171,33 +240,24 @@ public final class MatchEngine {
             return applied;
         }
 
-        CardRef replaceIfKnockedOut() {
+        CardRef replaceIfKnockedOut(List<EffectEvent> events) {
             if (inPlay.remainingDefense() > 0) {
                 return null;
             }
-            int nextPosition = inPlayPosition + 1;
-            if (nextPosition == deck.size()) {
-                inPlay = null;
+            events.addAll(drawFighter(false));
+            if (inPlay == null) {
                 return null;
             }
-            inPlayPosition = nextPosition;
-            FighterCard next = deck.get(nextPosition);
-            inPlay = FighterInPlay.enter(next);
-            return new CardRef(nextPosition, next.code(), next.name());
+            return new CardRef(inPlaySlot.position(), inPlay.card().code(), inPlay.card().name());
         }
 
         List<String> deckOrder() {
-            return deck.stream().map(FighterCard::code).toList();
+            return deckOrder;
         }
 
         Stream<CardSummary> cardSummaries() {
-            List<CardSummary> summaries = new ArrayList<>();
-            for (int position = 0; position < statistics.length; position++) {
-                if (statistics[position] != null) {
-                    summaries.add(statistics[position].summarise(side, position, deck.get(position).code()));
-                }
-            }
-            return summaries.stream();
+            return statistics.entrySet().stream()
+                    .map(entry -> entry.getValue().summarise(side, entry.getKey().position(), entry.getKey().code()));
         }
     }
 
