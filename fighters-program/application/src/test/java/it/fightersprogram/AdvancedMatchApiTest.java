@@ -43,7 +43,7 @@ class AdvancedMatchApiTest {
     private static long createDeck(MockMvc mockMvc, JdbcTemplate jdbcTemplate, String token) throws Exception {
         String body = mockMvc.perform(post("/api/me/decks").header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(TestDecks.body("Main", TestDecks.starterDeck(jdbcTemplate))))
+                        .content(TestDecks.body(jdbcTemplate, token, "Main", TestDecks.starterDeck(jdbcTemplate))))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(body, "$.id")).longValue();
