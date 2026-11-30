@@ -3,8 +3,8 @@ package it.fightersprogram.engine;
 import java.util.SplittableRandom;
 
 /**
- * The advanced game mode: speed decides who strikes first, and every strike can be dodged, vary in damage or be
- * critical.
+ * The advanced game mode: a coin decides who strikes first, speed makes strikes easier to dodge, and every strike can
+ * vary in damage or be critical.
  */
 public final class AdvancedRuleSet implements RuleSet {
 
@@ -18,6 +18,7 @@ public final class AdvancedRuleSet implements RuleSet {
     private static final double MAXIMUM_DODGE_CHANCE = 25.0;
     private static final double MINIMUM_CRITICAL_CHANCE = 5.0;
     private static final double MAXIMUM_CRITICAL_CHANCE = 40.0;
+    private static final double CRITICAL_MULTIPLIER = 2.0;
 
     private final BaseRules rules;
     private final boolean factionBonus;
@@ -128,12 +129,6 @@ public final class AdvancedRuleSet implements RuleSet {
                 pairingCardTwo = cardTwo;
                 initiativeCoinDrawn = false;
             }
-            if (cardOne.speed() > cardTwo.speed()) {
-                return true;
-            }
-            if (cardTwo.speed() > cardOne.speed()) {
-                return false;
-            }
             if (!initiativeCoinDrawn) {
                 firstCardInitiates = initiativeRandom.nextBoolean();
                 initiativeCoinDrawn = true;
@@ -153,7 +148,7 @@ public final class AdvancedRuleSet implements RuleSet {
                 double criticalChance = criticalChance(attacker.card().critical());
                 criticalHit = criticalRandom.nextDouble() * PERCENT < criticalChance;
                 if (criticalHit) {
-                    rawDamage = (int) Math.round(rawDamage * 1.5);
+                    rawDamage = (int) Math.round(rawDamage * CRITICAL_MULTIPLIER);
                 }
             }
             int damageDealt = Math.min(rawDamage, defender.remainingDefense());
