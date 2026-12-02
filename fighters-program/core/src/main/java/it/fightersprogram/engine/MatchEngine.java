@@ -295,7 +295,8 @@ public final class MatchEngine {
         private MatchResult finish(MatchOutcome outcome, MatchEndReason reason, int turnsPlayed) {
             List<CardSummary> cards = Stream.concat(one.cardSummaries(), two.cardSummaries()).toList();
             MatchSummary summary = new MatchSummary(outcome, reason, turnsPlayed, cards);
-            MatchLog log = new MatchLog(seed, ruleSet.mode(), rules.rulesVersion(), one.deckOrder(), two.deckOrder(),
+            MatchLog log = new MatchLog(seed, ruleSet.mode(), rules.rulesVersion(), rules.startingHealth(),
+                    one.deckOrder(), two.deckOrder(),
                     turns, summary);
             return new MatchResult(outcome, reason, turnsPlayed, one.health(), two.health(), log);
         }
