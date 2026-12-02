@@ -43,7 +43,7 @@ class DeckValidationApiTest {
 
     @Test
     void aDeckBuiltFromTheStarterCardsIsValid() throws Exception {
-        validate(TestDecks.body("Starter", TestDecks.starterDeck(jdbcTemplate)))
+        validate(TestDecks.body(jdbcTemplate, token, "Starter", TestDecks.starterDeck(jdbcTemplate)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.valid", is(true)))
                 .andExpect(jsonPath("$.violations", hasSize(0)));
@@ -54,7 +54,7 @@ class DeckValidationApiTest {
         List<Long> deck = new ArrayList<>(TestDecks.cardIds(jdbcTemplate, "Comune", 9));
         deck.add(TestDecks.legendaryCardId(jdbcTemplate, "Euroatlantica"));
 
-        validate(TestDecks.body("Borrowed", deck))
+        validate(TestDecks.body(jdbcTemplate, token, "Borrowed", deck))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.valid", is(false)))
                 .andExpect(jsonPath("$.violations[0].code", is("NOT_OWNED")))
@@ -67,7 +67,7 @@ class DeckValidationApiTest {
         List<Long> deck = new ArrayList<>(TestDecks.cardIds(jdbcTemplate, "Comune", 9));
         deck.add(-1L);
 
-        validate(TestDecks.body("Ghost", deck))
+        validate(TestDecks.body(jdbcTemplate, token, "Ghost", deck))
                 .andExpect(jsonPath("$.valid", is(false)))
                 .andExpect(jsonPath("$.violations[*].code", hasItem("UNKNOWN_CARD")));
     }
@@ -77,14 +77,14 @@ class DeckValidationApiTest {
         List<Long> deck = new ArrayList<>(TestDecks.cardIds(jdbcTemplate, "Comune", 9));
         deck.add(deck.getFirst());
 
-        validate(TestDecks.body("Twice", deck))
+        validate(TestDecks.body(jdbcTemplate, token, "Twice", deck))
                 .andExpect(jsonPath("$.valid", is(false)))
                 .andExpect(jsonPath("$.violations[0].code", is("DUPLICATE_CARD")));
     }
 
     @Test
     void anEmptyDeckOnlyHasTheWrongSize() throws Exception {
-        validate(TestDecks.body("Empty", List.of()))
+        validate(TestDecks.body(jdbcTemplate, token, "Empty", List.of()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.valid", is(false)))
                 .andExpect(jsonPath("$.violations[0].code", is("WRONG_SIZE")));
@@ -101,7 +101,7 @@ class DeckValidationApiTest {
 
     @Test
     void validatingDoesNotSaveTheDeck() throws Exception {
-        validate(TestDecks.body("Starter", TestDecks.starterDeck(jdbcTemplate))).andExpect(status().isOk());
+        validate(TestDecks.body(jdbcTemplate, token, "Starter", TestDecks.starterDeck(jdbcTemplate))).andExpect(status().isOk());
 
         assertEquals(0, jdbcTemplate.queryForObject("""
                 SELECT count(*) FROM deck d JOIN app_user u ON u.id = d.user_id WHERE u.nickname = 'dv_player'

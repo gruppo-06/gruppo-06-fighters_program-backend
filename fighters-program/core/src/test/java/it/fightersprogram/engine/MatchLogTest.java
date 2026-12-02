@@ -29,6 +29,7 @@ class MatchLogTest {
         assertEquals(SEED, log.seed());
         assertEquals(GameMode.BASE, log.mode());
         assertEquals(3, log.rulesVersion());
+        assertEquals(STARTING_HEALTH, log.startingHealth());
         assertEquals(codes(expectedShuffler.shuffle(deckOne)), log.deckOneOrder());
         assertEquals(codes(expectedShuffler.shuffle(deckTwo)), log.deckTwoOrder());
     }

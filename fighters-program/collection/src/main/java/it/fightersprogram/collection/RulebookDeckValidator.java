@@ -2,6 +2,7 @@ package it.fightersprogram.collection;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.fightersprogram.catalog.CatalogCard;
 import it.fightersprogram.catalog.CatalogService;
+import it.fightersprogram.catalog.EffectCardService;
 import it.fightersprogram.catalog.SubcardService;
 import it.fightersprogram.catalog.SubcardView;
 import it.fightersprogram.collection.domain.DeckLine;
@@ -28,9 +30,17 @@ public class RulebookDeckValidator implements DeckValidator {
     private final CatalogService catalogService;
     private final SubcardService subcardService;
     private final CollectionService collectionService;
+    private final EffectCardService effectCardService;
+    private final EffectCollectionService effectCollectionService;
 
     @Override
-    public List<Violation> validate(long userId, List<DeckEntry> entries) {
+    public List<Violation> validate(long userId, List<DeckEntry> entries, List<String> effects) {
+        List<Violation> violations = new ArrayList<>(cardViolations(userId, entries));
+        violations.addAll(effectViolations(userId, effects));
+        return violations;
+    }
+
+    private List<Violation> cardViolations(long userId, List<DeckEntry> entries) {
         List<Violation> violations = new ArrayList<>(duplicates(entries));
         Set<Long> cardIds = entries.stream().map(DeckEntry::cardId).collect(Collectors.toSet());
         Map<Long, CatalogCard> cards = catalogService.findCardsByIds(cardIds).stream()
@@ -69,6 +79,28 @@ public class RulebookDeckValidator implements DeckValidator {
                 .filter(code -> !subcards.containsKey(code))
                 .map(code -> DeckRulebook.violation("UNKNOWN_SUBCARD", code))
                 .toList();
+    }
+
+    private List<Violation> effectViolations(long userId, List<String> effects) {
+        List<Violation> violations = new ArrayList<>();
+        if (effects.size() != rules.effectCards()) {
+            violations.add(DeckRulebook.violation("EFFECT_COUNT", rules.effectCards(), effects.size()));
+        }
+        Set<String> seen = new LinkedHashSet<>();
+        effects.stream()
+                .filter(code -> !seen.add(code))
+                .distinct()
+                .forEach(code -> violations.add(DeckRulebook.violation("DUPLICATE_EFFECT", code)));
+        Set<String> known = effectCardService.findByCodes(seen).keySet();
+        Set<String> owned = effectCollectionService.ownedCodes(userId);
+        for (String code : seen) {
+            if (!known.contains(code)) {
+                violations.add(DeckRulebook.violation("UNKNOWN_EFFECT", code));
+            } else if (!owned.contains(code)) {
+                violations.add(DeckRulebook.violation("EFFECT_NOT_OWNED", code));
+            }
+        }
+        return violations;
     }
 
     private static List<Violation> duplicates(List<DeckEntry> entries) {

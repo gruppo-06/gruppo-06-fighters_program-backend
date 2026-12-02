@@ -27,6 +27,7 @@ public class DeckValidationController {
     @PostMapping("/validate")
     @Operation(summary = "Check a deck against the rules without saving it")
     public DeckValidationResult validate(@AuthenticationPrincipal Jwt token, @Valid @RequestBody DeckContents deck) {
-        return DeckValidationResult.of(deckValidator.validate(CurrentUser.id(token), deck.cards()));
+        return DeckValidationResult.of(deckValidator.validate(CurrentUser.id(token), deck.cards(),
+                deck.effectsOrEmpty()));
     }
 }

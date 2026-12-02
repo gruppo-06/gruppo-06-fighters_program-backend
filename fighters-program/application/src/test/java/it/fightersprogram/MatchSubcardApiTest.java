@@ -54,18 +54,20 @@ class MatchSubcardApiTest {
             throws Exception {
         String body = mockMvc.perform(post("/api/me/decks").header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(body(TestDecks.starterDeck(jdbcTemplate), withSubcards)))
+                        .content(body(TestDecks.starterDeck(jdbcTemplate), withSubcards,
+                                TestDecks.ownedEffects(jdbcTemplate, token).subList(0, TestDecks.EFFECTS_PER_DECK))))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(body, "$.id")).longValue();
     }
 
-    private static String body(List<Long> cardIds, boolean withSubcards) {
+    private static String body(List<Long> cardIds, boolean withSubcards, List<String> effects) {
         String subcards = withSubcards ? ", \"subcards\": [\"%s\"]".formatted(SUBCARD) : "";
         String cards = cardIds.stream()
                 .map(cardId -> "{\"cardId\": %d, \"copies\": 1%s}".formatted(cardId, subcards))
                 .collect(Collectors.joining(", "));
-        return "{\"name\": \"Main\", \"cards\": [" + cards + "]}";
+        String effectCodes = effects.stream().map(code -> "\"" + code + "\"").collect(Collectors.joining(", "));
+        return "{\"name\": \"Main\", \"cards\": [" + cards + "], \"effects\": [" + effectCodes + "]}";
     }
 
     private static long matchId(String body) {

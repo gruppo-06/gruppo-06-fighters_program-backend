@@ -19,7 +19,7 @@ import it.fightersprogram.collection.Violation;
 class DeckRulebookTest {
 
     private static final DeckRules RULES = new DeckRules(10, 2, 2, 1, 18, 10,
-            Map.of("Comune", 1, "Rara", 2, "Epica", 3, "Leggendaria", 5));
+            Map.of("Comune", 1, "Rara", 2, "Epica", 3, "Leggendaria", 5), 2);
 
     private final DeckRulebook rulebook = new DeckRulebook(RULES);
 

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -40,18 +41,27 @@ public class Deck {
     @CollectionTable(name = "deck_card_subcard", joinColumns = @JoinColumn(name = "deck_id"))
     private List<DeckSubcard> subcards = new ArrayList<>();
 
-    public Deck(long userId, String name, List<DeckCard> cards, List<DeckSubcard> subcards) {
+    @ElementCollection
+    @CollectionTable(name = "deck_effect", joinColumns = @JoinColumn(name = "deck_id"))
+    @Column(name = "effect_card_id")
+    private List<Short> effectCardIds = new ArrayList<>();
+
+    public Deck(long userId, String name, List<DeckCard> cards, List<DeckSubcard> subcards,
+            List<Short> effectCardIds) {
         this.userId = userId;
         this.createdAt = OffsetDateTime.now();
-        replace(name, cards, subcards);
+        replace(name, cards, subcards, effectCardIds);
     }
 
-    public void replace(String newName, List<DeckCard> newCards, List<DeckSubcard> newSubcards) {
+    public void replace(String newName, List<DeckCard> newCards, List<DeckSubcard> newSubcards,
+            List<Short> newEffectCardIds) {
         this.name = newName;
         this.cards.clear();
         this.cards.addAll(newCards);
         this.subcards.clear();
         this.subcards.addAll(newSubcards);
+        this.effectCardIds.clear();
+        this.effectCardIds.addAll(newEffectCardIds);
     }
 
     public int cardCount() {
@@ -64,5 +74,9 @@ public class Deck {
 
     public List<DeckSubcard> getSubcards() {
         return List.copyOf(subcards);
+    }
+
+    public List<Short> getEffectCardIds() {
+        return List.copyOf(effectCardIds);
     }
 }
