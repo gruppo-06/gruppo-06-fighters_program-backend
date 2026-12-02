@@ -39,6 +39,34 @@ Card stats follow the class profiles in `application/src/main/resources/catalog/
 simulated matches per pair of single-class decks (same rarity, no faction bonus) give every class an average score
 between about 43% and 56%.
 
+## Effect cards (advanced mode, #21)
+
+A deck holds two effect cards (`game.deck.effect-cards`), owned by the player: every new account gets three at random.
+They are shuffled among the fighters with the match seed; a drawn effect card is played on the fighter drawn right
+after it. Values live in the engine (`EffectRules`), descriptions in `V15__effect_cards.sql`.
+
+| Card | Provisional rule | Source |
+|---|---|---|
+| 3 / 6 / 10 Hit Combo | The first strike becomes 3 hits at 70%, 6 at 37%, 10 at 24% of the attack; each hit can be dodged or critical | 3 and 10 Hit from the DSG description, 6 Hit tuned |
+| Time Up | The card in play with less defense is knocked out; its player loses health equal to the other card's attack | Health loss added: without it the card lost matches |
+| Arcade Challenge | +40% defense on every knockout | Tuned |
+| Final Move | Strikes hit the opposing player's health for 50% of the damage | DSG |
+| Frame Trap | Takes 50% of the damage | DSG |
+| Perfect Input | One strike is a critical hit that cannot be dodged | DSG |
+| Random Character | Swaps the fighter with a random one still in the deck | DSG |
+| Match Up | Swaps the piles still to draw | DSG |
+| Rematch | Comes back once with 50% defense; that knockout costs no health | Health rule added: without it the card lost matches |
+| Combo Breaker | Cancels the effects on the opposing card in play | DSG |
+| Punish | Reflects 30% of the damage taken | DSG |
+| Super Meter | +15% attack per round on the field, up to +75% | Tuned |
+| Continue? | 25% chance the knocked-out fighter goes back into the deck, once | DSG |
+
+4000 simulated matches per card (random 10-fighter decks, two effect cards each, starting health 1500), measured
+against a deck with two random effect cards: Frame Trap +7 points, Match Up +4, the combos +2.5 to +3.3, Perfect Input,
+Final Move, Time Up and Rematch within ±2, Arcade Challenge and Super Meter about −2, Random Character, Combo Breaker,
+Punish and Continue? about −4. Frame Trap at 60% damage taken would drop to +4; doubling Punish or Continue? barely
+helps them, since what they do is weak, not their numbers.
+
 ## Economy: open values (SWD_EC01 #13, SWD_EC02 #9)
 
 Credit values live in `application.properties` (`game.credits.*`); pack prices and contents in
