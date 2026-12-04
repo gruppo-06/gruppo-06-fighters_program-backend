@@ -296,3 +296,18 @@ sh ./mvnw verify -Dtest='!FightersProgramApplicationTests' -Dsurefire.failIfNoSp
 - Nomi chiari al posto dei commenti.
 - Non aggiungere astrazioni che non servono (niente interfacce con una sola implementazione).
 - Le decisioni architetturali importanti si registrano in `docs/decisions.md`.
+
+## Docker image
+
+The backend is packaged as a Docker image with a multi-stage `Dockerfile` in `fighters-program/` (build context = `fighters-program/`):
+
+```bash
+# from the repository root
+docker build -t fighters-backend fighters-program
+# or with Podman
+podman build -t fighters-backend fighters-program
+```
+
+The image listens on port `8080`. At run time it needs Postgres, Redis and a `JWT_SECRET` environment variable (at least 32 characters). The other settings (`SPRING_DATASOURCE_URL`, `SPRING_DATA_REDIS_HOST`, `SPRING_DATA_REDIS_PORT`, `CORS_ALLOWED_ORIGINS`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NICKNAME`, `GAME_ADVANCED_ENABLED`, ...) are read from the environment, exactly as in local development.
+
+Card images are stored in the `/data/card-images` volume (`CARD_IMAGES_LOCATION`): mount a volume there to keep them across restarts. The infrastructure repository's `compose.yaml` runs this image together with Postgres, Redis and the rest of the stack, with a healthcheck on `http://localhost:8080/actuator/health`.
