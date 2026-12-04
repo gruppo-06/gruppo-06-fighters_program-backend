@@ -148,6 +148,8 @@ La configurazione (`application/src/main/resources/application.properties`) legg
 | `RATELIMIT_ENABLED` | `true` |
 | `RATELIMIT_GENERAL_PER_MINUTE` | `120` |
 | `RATELIMIT_AUTH_PER_MINUTE` | `10` |
+| `IDENTITY_LOCKOUT_MAX_ATTEMPTS` | `5` (tentativi di login falliti prima del blocco temporaneo) |
+| `IDENTITY_LOCKOUT_DURATION` | `15m` (durata del blocco dopo tentativi falliti) |
 | `CATALOG_IMPORT_ENABLED` | `true` (importa all'avvio i JSON del catalogo) |
 | `CATALOG_IMPORT_LOCATION` | `classpath*:catalog/*.json` |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` (dev server di Vite); più origini separate da virgola |
