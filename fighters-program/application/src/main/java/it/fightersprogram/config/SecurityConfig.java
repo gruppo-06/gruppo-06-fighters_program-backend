@@ -19,12 +19,14 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 
 import it.fightersprogram.common.error.ApiError;
 import jakarta.servlet.http.HttpServletResponse;
@@ -40,7 +42,14 @@ public class SecurityConfig {
     private static final Duration CORS_PREFLIGHT_CACHE = Duration.ofHours(1);
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JsonMapper jsonMapper) throws Exception {
+    FilterRegistrationBean<IdempotencyFilter> idempotencyFilterRegistration(IdempotencyFilter filter) {
+        FilterRegistrationBean<IdempotencyFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JsonMapper jsonMapper, IdempotencyFilter idempotencyFilter) throws Exception {
         AuthenticationEntryPoint unauthorized = (request, response, exception) -> writeError(response, jsonMapper,
                 HttpStatus.UNAUTHORIZED, ApiError.of("UNAUTHORIZED", "Authentication required"));
         AccessDeniedHandler forbidden = (request, response, exception) -> writeError(response, jsonMapper,
@@ -66,6 +75,7 @@ public class SecurityConfig {
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(unauthorized)
                         .accessDeniedHandler(forbidden))
+                .addFilterAfter(idempotencyFilter, BearerTokenAuthenticationFilter.class)
                 .build();
     }
 
