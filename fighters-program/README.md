@@ -145,6 +145,11 @@ La configurazione (`application/src/main/resources/application.properties`) legg
 | `SPRING_DATASOURCE_PASSWORD` | `fighters` |
 | `SPRING_DATA_REDIS_HOST` | `localhost` |
 | `SPRING_DATA_REDIS_PORT` | `6379` |
+| `RATELIMIT_ENABLED` | `true` |
+| `RATELIMIT_GENERAL_PER_MINUTE` | `120` |
+| `RATELIMIT_AUTH_PER_MINUTE` | `10` |
+| `IDENTITY_LOCKOUT_MAX_ATTEMPTS` | `5` (tentativi di login falliti prima del blocco temporaneo) |
+| `IDENTITY_LOCKOUT_DURATION` | `15m` (durata del blocco dopo tentativi falliti) |
 | `CATALOG_IMPORT_ENABLED` | `true` (importa all'avvio i JSON del catalogo) |
 | `CATALOG_IMPORT_LOCATION` | `classpath*:catalog/*.json` |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` (dev server di Vite); più origini separate da virgola |
@@ -169,6 +174,7 @@ Ogni errore dell'API ha la forma `{ "code": "...", "message": "...", "details": 
 | 404 | `NOT_FOUND` | Risorsa inesistente o non visibile all'utente |
 | 409 | `CONFLICT` | Duplicato o stato incompatibile (email già usata, sfida già chiusa) |
 | 422 | `INVALID_DECK` | Mazzo che viola le regole; `details` elenca le violazioni |
+| 429 | `TOO_MANY_REQUESTS` | Richieste oltre il limite; `Retry-After` indica i secondi prima del nuovo tentativo |
 
 ### Violazioni del mazzo
 
@@ -202,24 +208,26 @@ Tutti richiedono `Authorization: Bearer <token>`, tranne registrazione, login e 
 | `DELETE /api/admin/cards/{code}` | Disattiva una carta (solo ADMIN): esce da catalogo e pacchetti, resta nelle collezioni; `PUT` con `"active": true` la riattiva |
 | `GET /api/me/collection`, `GET /api/me/collection/progress` | Carte possedute e avanzamento per fazione |
 | `GET /api/me/credits` | Saldo crediti (somma dei movimenti) e ultimi 20 movimenti |
-| `GET/POST /api/me/credits/daily` | Stato e ritiro del bonus giornaliero, con serie di giorni consecutivi (giorno di gioco: Europe/Rome) |
+| `GET/POST /api/me/credits/daily` | Stato e ritiro del bonus giornaliero, con serie di giorni consecutivi (giorno di gioco: Europe/Rome); il POST supporta `Idempotency-Key` |
 | `GET /api/packs`, `GET /api/packs/{id}` | Pacchetti attivi con prezzo e carte per rarità (pubblici) |
-| `POST /api/packs/{id}/open` | Apre un pacchetto: addebito e carte in un'unica transazione; header `Idempotency-Key` obbligatorio, saldo insufficiente 402 |
+| `POST /api/packs/{id}/open` | Apre un pacchetto: addebito e carte in un'unica transazione; header `Idempotency-Key` facoltativo per rendere ripetibile la richiesta, saldo insufficiente 402 |
 | `POST /api/admin/users/{nickname}/credits` | Accredito o addebito manuale (solo ADMIN, header `Idempotency-Key`) |
 | `GET/POST /api/admin/packs`, `PUT/DELETE /api/admin/packs/{id}` | Gestione dei pacchetti (solo ADMIN); `DELETE` li disattiva |
 | `POST /api/me/decks/validate` | Verifica un mazzo senza salvarlo |
 | `GET/POST /api/me/decks`, `GET/PUT/DELETE /api/me/decks/{id}` | Mazzi dell'utente |
 | `POST /api/matches` | Sfida un giocatore: `{ opponentNickname, deckId }` |
 | `GET /api/matches/incoming`, `GET /api/matches/outgoing` | Sfide ricevute in attesa e sfide inviate |
-| `POST /api/matches/{id}/accept` | Accetta con `{ deckId }`: il server simula e restituisce il replay; il vincitore riceve 50 crediti |
+| `POST /api/matches/{id}/accept` | Accetta con `{ deckId }`: il server simula e restituisce il replay; il vincitore riceve 50 crediti; supporta `Idempotency-Key` |
 | `POST /api/matches/{id}/decline`, `POST /api/matches/{id}/cancel` | Rifiuta (sfidato) o annulla (sfidante) |
 | `GET /api/matches/{id}` | Replay: mazzi e log turno per turno (solo partecipanti) |
 | `GET /api/matches/history` | Storico paginato con esito `WIN`, `LOSS`, `DRAW` |
 | `POST /api/trades` | Propone uno scambio a un altro giocatore |
 | `GET /api/trades/incoming`, `GET /api/trades/outgoing` | Scambi ricevuti PENDING e scambi inviati in ogni stato |
 | `GET /api/trades/{id}` | Dettaglio dello scambio (solo partecipanti) |
-| `POST /api/trades/{id}/accept` | Accetta uno scambio e trasferisce le carte |
+| `POST /api/trades/{id}/accept` | Accetta uno scambio e trasferisce le carte; supporta `Idempotency-Key` |
 | `POST /api/trades/{id}/decline`, `POST /api/trades/{id}/cancel` | Rifiuta uno scambio ricevuto o annulla uno proposto |
+
+Sugli endpoint indicati, `Idempotency-Key` è facoltativo (massimo 100 caratteri): riutilizzando la stessa chiave con la stessa richiesta si riceve la risposta originale. Riutilizzarla con una richiesta diversa restituisce 422 `IDEMPOTENCY_KEY_REUSED`; una richiesta concorrente in corso restituisce 409.
 
 ## 10. Test
 
