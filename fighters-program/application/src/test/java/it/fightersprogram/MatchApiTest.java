@@ -119,6 +119,22 @@ class MatchApiTest {
     }
 
     @Test
+    void acceptingWithAnIdempotencyKeyReplaysTheOriginalResponse() throws Exception {
+        long matchId = challenge(alice, "mt_bob", aliceDeck)
+                .andReturn().getResponse().getContentAsString().transform(MatchApiTest::idOf);
+
+        String first = accept(bob, matchId, bobDeck, "match-accept-once")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String repeated = accept(bob, matchId, bobDeck, "match-accept-once")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertEquals(first, repeated);
+
+        accept(bob, matchId, aliceDeck, "match-accept-once")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code", is("IDEMPOTENCY_KEY_REUSED")));
+    }
+
+    @Test
     void theTwoPlayersSeeOppositeResults() throws Exception {
         long matchId = playedMatch();
 
@@ -283,6 +299,14 @@ class MatchApiTest {
 
     private ResultActions accept(String token, long matchId, long deckId) throws Exception {
         return mockMvc.perform(post(MATCHES + "/" + matchId + "/accept").header(HttpHeaders.AUTHORIZATION, token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"deckId\": %d}".formatted(deckId)));
+    }
+
+    private ResultActions accept(String token, long matchId, long deckId, String idempotencyKey) throws Exception {
+        return mockMvc.perform(post(MATCHES + "/" + matchId + "/accept")
+                .header(HttpHeaders.AUTHORIZATION, token)
+                .header("Idempotency-Key", idempotencyKey)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"deckId\": %d}".formatted(deckId)));
     }
