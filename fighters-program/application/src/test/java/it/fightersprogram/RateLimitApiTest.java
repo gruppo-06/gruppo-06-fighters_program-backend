@@ -40,6 +40,7 @@ class RateLimitApiTest {
     @BeforeEach
     void registerUserAndResetIpCounter() throws Exception {
         TestUsers.registerAndLogin(mockMvc, "rate_limit");
+        waitUntilTheNextMinuteIfNeeded();
         clearIpCounters();
     }
 
@@ -79,6 +80,13 @@ class RateLimitApiTest {
         Set<String> keys = redisTemplate.keys(IP_KEY_PATTERN);
         if (keys != null && !keys.isEmpty()) {
             redisTemplate.delete(keys);
+        }
+    }
+
+    private static void waitUntilTheNextMinuteIfNeeded() throws InterruptedException {
+        long millisUntilBoundary = 60_000 - System.currentTimeMillis() % 60_000;
+        if (millisUntilBoundary < 15_000) {
+            Thread.sleep(millisUntilBoundary + 100);
         }
     }
 }
