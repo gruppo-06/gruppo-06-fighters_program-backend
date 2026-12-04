@@ -145,6 +145,9 @@ La configurazione (`application/src/main/resources/application.properties`) legg
 | `SPRING_DATASOURCE_PASSWORD` | `fighters` |
 | `SPRING_DATA_REDIS_HOST` | `localhost` |
 | `SPRING_DATA_REDIS_PORT` | `6379` |
+| `RATELIMIT_ENABLED` | `true` |
+| `RATELIMIT_GENERAL_PER_MINUTE` | `120` |
+| `RATELIMIT_AUTH_PER_MINUTE` | `10` |
 | `CATALOG_IMPORT_ENABLED` | `true` (importa all'avvio i JSON del catalogo) |
 | `CATALOG_IMPORT_LOCATION` | `classpath*:catalog/*.json` |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` (dev server di Vite); più origini separate da virgola |
@@ -169,6 +172,7 @@ Ogni errore dell'API ha la forma `{ "code": "...", "message": "...", "details": 
 | 404 | `NOT_FOUND` | Risorsa inesistente o non visibile all'utente |
 | 409 | `CONFLICT` | Duplicato o stato incompatibile (email già usata, sfida già chiusa) |
 | 422 | `INVALID_DECK` | Mazzo che viola le regole; `details` elenca le violazioni |
+| 429 | `TOO_MANY_REQUESTS` | Richieste oltre il limite; `Retry-After` indica i secondi prima del nuovo tentativo |
 
 ### Violazioni del mazzo
 

@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,7 +27,6 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
 
 import it.fightersprogram.common.error.ApiError;
 import jakarta.servlet.http.HttpServletResponse;
@@ -49,7 +49,15 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JsonMapper jsonMapper, IdempotencyFilter idempotencyFilter) throws Exception {
+    FilterRegistrationBean<RateLimitFilter> rateLimitFilterRegistration(RateLimitFilter filter) {
+        FilterRegistrationBean<RateLimitFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JsonMapper jsonMapper, IdempotencyFilter idempotencyFilter,
+            RateLimitFilter rateLimitFilter) throws Exception {
         AuthenticationEntryPoint unauthorized = (request, response, exception) -> writeError(response, jsonMapper,
                 HttpStatus.UNAUTHORIZED, ApiError.of("UNAUTHORIZED", "Authentication required"));
         AccessDeniedHandler forbidden = (request, response, exception) -> writeError(response, jsonMapper,
@@ -75,7 +83,8 @@ public class SecurityConfig {
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(unauthorized)
                         .accessDeniedHandler(forbidden))
-                .addFilterAfter(idempotencyFilter, BearerTokenAuthenticationFilter.class)
+                .addFilterAfter(rateLimitFilter, BearerTokenAuthenticationFilter.class)
+                .addFilterAfter(idempotencyFilter, RateLimitFilter.class)
                 .build();
     }
 
