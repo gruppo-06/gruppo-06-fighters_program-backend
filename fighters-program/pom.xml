@@ -26,6 +26,7 @@
         <module>cosmetics</module>
         <module>matches</module>
         <module>application</module>
+        <module>progression</module>
     </modules>
 
     <properties>
@@ -80,6 +81,11 @@
             <dependency>
                 <groupId>it.fightersprogram</groupId>
                 <artifactId>fighters-program-matches</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>it.fightersprogram</groupId>
+                <artifactId>fighters-program-progression</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

@@ -31,7 +31,9 @@ Restano un monolite (un solo processo, un solo database), quindi niente microser
 | `trading` | `fighters-program-trading` | Scambi tra utenti |
 | `cosmetics` | `fighters-program-cosmetics` | Catalogo e proprietà delle skin cosmetiche |
 | `matches` | `fighters-program-matches` | Sfide, simulazione, replay, storico |
+|`progression` | `fighters-program-progression` | Statistiche giocatore, trofei, sfide giornaliere e pass battaglia |
 | `application` | `fighters-program-application` | Main, configurazione, migrazioni. Unico avviabile |
+
 
 Dipendenze tra moduli (`X → Y` significa che `X` dipende da `Y`):
 
@@ -45,6 +47,7 @@ economy      →  common
 trading      →  common
 cosmetics    →  common, catalog, collection, identity, economy
 matches      →  common, core
+progression  →  common, identity, matches, collection, economy
 application  →  tutti gli altri moduli
 ```
 

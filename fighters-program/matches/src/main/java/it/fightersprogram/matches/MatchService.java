@@ -115,7 +115,7 @@ public class MatchService {
                 jsonMapper.writeValueAsString(challengerDeck), jsonMapper.writeValueAsString(opponentDeck));
         match.recordEffects(jsonMapper.writeValueAsString(challengerEffects),
                 jsonMapper.writeValueAsString(opponentEffects));
-        events.publishEvent(new MatchFinished(match.getId(), winnerId));
+        events.publishEvent(new MatchFinished(match.getId(), match.getChallengerId(), match.getOpponentId(), winnerId));
         return toReplay(match);
     }
 
