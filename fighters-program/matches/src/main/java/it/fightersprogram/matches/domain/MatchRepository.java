@@ -23,4 +23,12 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
             ORDER BY m.finishedAt DESC, m.id DESC
             """)
     Page<Match> findFinishedFor(@Param("userId") long userId, Pageable pageable);
+
+    @Query("""
+            SELECT m FROM Match m
+            WHERE m.status = it.fightersprogram.matches.domain.MatchStatus.FINISHED
+              AND (m.challengerId = :userId OR m.opponentId = :userId)
+            ORDER BY m.finishedAt DESC, m.id DESC
+            """)
+    List<Match> findAllFinishedFor(@Param("userId") long userId);
 }

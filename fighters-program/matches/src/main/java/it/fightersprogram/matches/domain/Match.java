@@ -87,6 +87,10 @@ public class Match {
         return challengerId == userId ? opponentId : challengerId;
     }
 
+    public long deckOf(long userId) {
+        return challengerId == userId ? challengerDeckId : opponentDeckId;
+    }
+
     public void requireAcceptableBy(long userId) {
         requireOpponent(userId, "Only the challenged player can accept");
         requirePending();
