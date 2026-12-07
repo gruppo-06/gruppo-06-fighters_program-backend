@@ -47,7 +47,7 @@ class MatchWinRewardTest {
     @Test
     void directListenerCallIsIdempotentForSameMatchFinished() {
         long userId = insertUser("mwr_user_" + randomSuffix());
-        MatchFinished event = new MatchFinished(unusedMatchId(), userId);
+        MatchFinished event = new MatchFinished(unusedMatchId(), userId, userId + 1, userId);
 
         matchWinReward.onMatchFinished(event);
         matchWinReward.onMatchFinished(event);
@@ -59,7 +59,7 @@ class MatchWinRewardTest {
     @Test
     void drawCreatesNoMovement() {
         long userId = insertUser("mwr_user_" + randomSuffix());
-        MatchFinished event = new MatchFinished(unusedMatchId(), null);
+        MatchFinished event = new MatchFinished(unusedMatchId(), userId, userId + 1, null);
 
         matchWinReward.onMatchFinished(event);
 
