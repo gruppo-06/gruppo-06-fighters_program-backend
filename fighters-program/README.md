@@ -30,7 +30,9 @@ Restano un monolite (un solo processo, un solo database), quindi niente microser
 | `economy` | `fighters-program-economy` | Crediti e pacchetti |
 | `trading` | `fighters-program-trading` | Scambi tra utenti |
 | `matches` | `fighters-program-matches` | Sfide, simulazione, replay, storico |
+|`progression` | `fighters-program-progression` | Statistiche giocatore, trofei, sfide giornaliere e pass battaglia |
 | `application` | `fighters-program-application` | Main, configurazione, migrazioni. Unico avviabile |
+
 
 Dipendenze tra moduli (`X → Y` significa che `X` dipende da `Y`):
 
@@ -43,6 +45,7 @@ identity     →  common
 economy      →  common
 trading      →  common
 matches      →  common, core
+progression  →  common, identity, matches, collection, economy
 application  →  tutti gli altri moduli
 ```
 
