@@ -25,8 +25,8 @@
         <module>trading</module>
         <module>cosmetics</module>
         <module>matches</module>
-        <module>application</module>
         <module>progression</module>
+        <module>application</module>
     </modules>
 
     <properties>

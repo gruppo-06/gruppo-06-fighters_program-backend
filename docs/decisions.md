@@ -31,3 +31,13 @@ Significant decisions for this project. Newest at the bottom. Entries are never 
 - **Decision:** On `UserRegistered`, the collection module grants 2 copies of every Comune and 1 of every Rara card. It is switched on by `game.starter-collection.enabled` and lives in one class (`StarterCollection`).
 - **Alternatives:** Seed users and collections with a Flyway migration (rejected: only works for fixed test users); wait for packs (rejected: blocks the whole match flow).
 - **Consequences:** Every new player can build a valid deck at once (Epic and Legendary cards still need packs). When SWD_EC01/EC02 land, the team either removes the class or keeps it as a small welcome gift.
+
+---
+
+## 005 — Provisional trophy catalog loaded from classpath JSON
+- **Date:** 2026-12-07
+- **Status:** Proposed
+- **Context:** SWD_TP01 (#134) requires a catalog of trophies and achievements with target thresholds and credit rewards, but final game-design values and descriptions are still open for team review.
+- **Decision:** Store the provisional trophy catalog in `application/src/main/resources/progression/trophies.json` and load it into memory at application startup via `TrophyCatalog` as immutable `TrophyDefinition` records (supporting `PLAY_MATCHES`, `WIN_MATCHES`, and `COLLECT_CARDS`), without introducing a database table. Startup fails fast with a descriptive `IllegalStateException` on duplicate codes, unknown types, or targets `< 1`.
+- **Alternatives:** Persist trophy definitions in a Flyway-seeded database table (rejected: unnecessary schema churn while definitions are provisional); hardcode definitions in Java (rejected: JSON keeps updates declarative and decoupled from code).
+- **Consequences:** Trophy definitions can be adjusted by editing `trophies.json` without migrations or code changes, while malformed configurations are caught immediately at startup; when #134 is finalized, only the JSON content changes.
