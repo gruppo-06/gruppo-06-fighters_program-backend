@@ -190,7 +190,7 @@ class FriendProfileApiTest {
     private long createDeck(String token, String name) throws Exception {
         return idOf(mockMvc.perform(post("/api/me/decks").header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(TestDecks.body(name, TestDecks.starterDeck(jdbcTemplate))))
+                        .content(TestDecks.body(jdbcTemplate, token, name, TestDecks.starterDeck(jdbcTemplate))))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString());
     }

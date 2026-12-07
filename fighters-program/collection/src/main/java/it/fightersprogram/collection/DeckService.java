@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.fightersprogram.catalog.CatalogCard;
 import it.fightersprogram.catalog.CatalogService;
+import it.fightersprogram.catalog.EffectCardService;
+import it.fightersprogram.catalog.EffectCardView;
 import it.fightersprogram.catalog.SubcardService;
 import it.fightersprogram.catalog.SubcardView;
 import it.fightersprogram.collection.domain.Deck;
@@ -38,6 +40,7 @@ public class DeckService {
     private final DeckRules rules;
     private final CatalogService catalogService;
     private final SubcardService subcardService;
+    private final EffectCardService effectCardService;
     private final ObjectProvider<DeckUsage> deckUsage;
 
     public List<DeckSummary> findDecks(long userId) {
@@ -58,7 +61,7 @@ public class DeckService {
         for (long owner : owners) {
             Optional<Long> deckId = deckRepository.findByUserIdOrderByCreatedAtDescIdDesc(owner).stream()
                     .map(Deck::getId)
-                    .filter(id -> deckValidator.validate(owner, cardsOf(owner, id)).isEmpty())
+                    .filter(id -> deckValidator.validate(owner, cardsOf(owner, id), effectsOf(owner, id)).isEmpty())
                     .findFirst();
             if (deckId.isPresent()) {
                 return Optional.of(new OpponentDeck(owner, deckId.get()));
@@ -81,6 +84,10 @@ public class DeckService {
                 .toList();
     }
 
+    public List<String> effectsOf(long userId, long deckId) {
+        return effectViews(ownedDeck(userId, deckId)).stream().map(EffectCardView::code).toList();
+    }
+
     @Transactional
     public DeckDetail create(long userId, DeckRequest request) {
         if (deckRepository.countByUserId(userId) >= rules.maxPerUser()) {
@@ -89,9 +96,10 @@ public class DeckService {
         if (deckRepository.existsByUserIdAndName(userId, request.name())) {
             throw new ConflictException("You already have a deck named " + request.name());
         }
-        requireValid(userId, request.cards());
+        requireValid(userId, request.cards(), request.effectsOrEmpty());
         PersistedCards persisted = toPersisted(request.cards());
-        return toDetail(deckRepository.save(new Deck(userId, request.name(), persisted.cards(), persisted.subcards())));
+        return toDetail(deckRepository.save(new Deck(userId, request.name(), persisted.cards(), persisted.subcards(),
+                effectIds(request.effectsOrEmpty()))));
     }
 
     @Transactional
@@ -100,9 +108,9 @@ public class DeckService {
         if (deckRepository.existsByUserIdAndNameAndIdNot(userId, request.name(), deckId)) {
             throw new ConflictException("You already have a deck named " + request.name());
         }
-        requireValid(userId, request.cards());
+        requireValid(userId, request.cards(), request.effectsOrEmpty());
         PersistedCards persisted = toPersisted(request.cards());
-        deck.replace(request.name(), persisted.cards(), persisted.subcards());
+        deck.replace(request.name(), persisted.cards(), persisted.subcards(), effectIds(request.effectsOrEmpty()));
         return toDetail(deck);
     }
 
@@ -121,8 +129,8 @@ public class DeckService {
                 .orElseThrow(() -> new NotFoundException("Deck not found: " + deckId));
     }
 
-    private void requireValid(long userId, List<DeckEntry> cards) {
-        List<Violation> violations = deckValidator.validate(userId, cards);
+    private void requireValid(long userId, List<DeckEntry> cards, List<String> effects) {
+        List<Violation> violations = deckValidator.validate(userId, cards, effects);
         if (!violations.isEmpty()) {
             throw new UnprocessableException("INVALID_DECK", "The deck breaks the game rules",
                     violations.stream().map(violation -> violation.code() + ": " + violation.message()).toList());
@@ -162,7 +170,18 @@ public class DeckService {
                             subcardViews(cardSubcardIds, subcards));
                 })
                 .toList();
-        return new DeckDetail(deck.getId(), deck.getName(), deck.getCreatedAt(), views);
+        return new DeckDetail(deck.getId(), deck.getName(), deck.getCreatedAt(), views, effectViews(deck));
+    }
+
+    private List<Short> effectIds(List<String> codes) {
+        Map<String, Short> ids = effectCardService.findIdsByCodes(codes);
+        return codes.stream().map(ids::get).filter(Objects::nonNull).toList();
+    }
+
+    private List<EffectCardView> effectViews(Deck deck) {
+        return effectCardService.findByIds(deck.getEffectCardIds()).values().stream()
+                .sorted(Comparator.comparing(EffectCardView::code))
+                .toList();
     }
 
     private static Map<Long, List<Short>> subcardIdsByCard(Deck deck) {

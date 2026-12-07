@@ -197,7 +197,7 @@ class DeckSubcardApiTest {
         return IntStream.rangeClosed(1, count).mapToObj(index -> "SC%02d".formatted(index)).toList();
     }
 
-    private static String body(String name, List<Long> cardIds, Map<Long, List<String>> subcards) {
+    private String body(String name, List<Long> cardIds, Map<Long, List<String>> subcards) {
         String cards = cardIds.stream().map(cardId -> {
             List<String> codes = subcards.getOrDefault(cardId, List.of());
             String subcardFields = codes.isEmpty() ? ""
@@ -205,7 +205,10 @@ class DeckSubcardApiTest {
                             .collect(Collectors.joining(", ")) + "]";
             return "{\"cardId\": " + cardId + ", \"copies\": 1" + subcardFields + "}";
         }).collect(Collectors.joining(", "));
-        return "{\"name\": \"" + name + "\", \"cards\": [" + cards + "]}";
+        String effects = TestDecks.ownedEffects(jdbcTemplate, token).subList(0, TestDecks.EFFECTS_PER_DECK).stream()
+                .map(code -> "\"" + code + "\"")
+                .collect(Collectors.joining(", "));
+        return "{\"name\": \"" + name + "\", \"cards\": [" + cards + "], \"effects\": [" + effects + "]}";
     }
 
     private ResultActions create(String body) throws Exception {
