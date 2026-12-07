@@ -1,0 +1,44 @@
+[
+  {
+    "code": "PLAY_1",
+    "description": "Gioca 1 partita",
+    "type": "PLAY_MATCHES",
+    "target": 1,
+    "rewardCredits": 10
+  },
+  {
+    "code": "PLAY_3",
+    "description": "Gioca 3 partite",
+    "type": "PLAY_MATCHES",
+    "target": 3,
+    "rewardCredits": 20
+  },
+  {
+    "code": "PLAY_5",
+    "description": "Gioca 5 partite",
+    "type": "PLAY_MATCHES",
+    "target": 5,
+    "rewardCredits": 30
+  },
+  {
+    "code": "WIN_1",
+    "description": "Vinci 1 partita",
+    "type": "WIN_MATCHES",
+    "target": 1,
+    "rewardCredits": 15
+  },
+  {
+    "code": "WIN_2",
+    "description": "Vinci 2 partite",
+    "type": "WIN_MATCHES",
+    "target": 2,
+    "rewardCredits": 30
+  },
+  {
+    "code": "WIN_3",
+    "description": "Vinci 3 partite",
+    "type": "WIN_MATCHES",
+    "target": 3,
+    "rewardCredits": 45
+  }
+]
