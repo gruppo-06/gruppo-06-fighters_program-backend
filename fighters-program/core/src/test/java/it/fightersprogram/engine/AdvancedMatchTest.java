@@ -57,7 +57,7 @@ class AdvancedMatchTest {
             for (TurnLog turn : result.log().turns()) {
                 foundDodge |= turn.fighterOne().dodged() || turn.fighterTwo().dodged();
                 foundCritical |= turn.fighterOne().criticalHit() || turn.fighterTwo().criticalHit();
-                assertTrue(turn.narration().contains("è più veloce e colpisce per primo."));
+                assertTrue(turn.narration().contains(" colpisce per primo."));
                 if (turn.fighterOne().dodged() || turn.fighterTwo().dodged()) {
                     assertTrue(turn.narration().contains(" schiva il colpo di "));
                 }

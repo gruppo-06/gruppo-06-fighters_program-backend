@@ -46,6 +46,12 @@ public class DeckService {
                 .toList();
     }
 
+    public List<DeckDetail> findDeckDetails(long userId) {
+        return deckRepository.findByUserIdOrderByCreatedAtAscIdAsc(userId).stream()
+                .map(this::toDetail)
+                .toList();
+    }
+
     public Optional<OpponentDeck> randomValidDeckExcluding(long userId) {
         List<Long> owners = new ArrayList<>(deckRepository.findPlayerIdsWithDecksExcept(userId));
         Collections.shuffle(owners);
@@ -151,7 +157,8 @@ public class DeckService {
                     CatalogCard card = cards.get(deckCard.getCardId());
                     List<Short> cardSubcardIds = subcardIds.getOrDefault(deckCard.getCardId(), List.of());
                     return new DeckCardView(card.id(), card.code(), card.name(), card.faction(), card.fighterClass(),
-                            card.rarity(), card.atk(), card.def(), card.imageFile(), deckCard.getCopies(),
+                            card.rarity(), card.atk(), card.def(), card.vel(), card.crt(), card.imageFile(),
+                            deckCard.getCopies(),
                             subcardViews(cardSubcardIds, subcards));
                 })
                 .toList();

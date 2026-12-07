@@ -11,10 +11,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 250,
-        "def": 692,
-        "vel": 550,
-        "crt": 550
+        "atk": 270,
+        "def": 670,
+        "vel": 520,
+        "crt": 240
       },
       "copy": "Amar partecipa al torneo per comprendere fino a che punto il suo nuovo corpo possa spingersi, senza perdere la propria serenità interiore.",
       "image": {
@@ -33,10 +33,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 242,
-        "def": 665,
-        "vel": 550,
-        "crt": 500
+        "atk": 260,
+        "def": 645,
+        "vel": 480,
+        "crt": 260
       },
       "copy": "Quando una corporazione ha annunciato un torneo aperto anche agli artisti marziali tradizionali, Lin ha deciso di partecipare personalmente.",
       "image": {
@@ -55,10 +55,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 226,
-        "def": 652,
-        "vel": 550,
-        "crt": 550
+        "atk": 248,
+        "def": 626,
+        "vel": 510,
+        "crt": 245
       },
       "copy": "Determinata a dimostrare il contrario, Mai ha deciso di partecipare al torneo internazionale.",
       "image": {
@@ -77,10 +77,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 263,
-        "def": 535,
-        "vel": 850,
-        "crt": 400
+        "atk": 267,
+        "def": 436,
+        "vel": 765,
+        "crt": 245
       },
       "copy": "Partecipa al torneo perché gli è stata promessa la cancellazione del debito in caso di vittoria.",
       "image": {
@@ -99,10 +99,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 255,
-        "def": 510,
-        "vel": 850,
-        "crt": 400
+        "atk": 257,
+        "def": 420,
+        "vel": 735,
+        "crt": 255
       },
       "copy": "Nur è stata addestrata fin dall'infanzia da una famiglia che tramanda antiche tecniche di Silat.",
       "image": {
@@ -121,10 +121,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 203,
-        "def": 863,
-        "vel": 500,
-        "crt": 850
+        "atk": 222,
+        "def": 676,
+        "vel": 490,
+        "crt": 979
       },
       "copy": "Chen sa di essere seguita, ma non conosce ancora l'identità della propria inseguitrice.",
       "image": {
@@ -143,10 +143,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 197,
-        "def": 830,
+        "atk": 212,
+        "def": 658,
         "vel": 500,
-        "crt": 800
+        "crt": 960
       },
       "copy": "Farid è un ex operatore militare specializzato nelle missioni ad alta quota nelle regioni del Karakorum.",
       "image": {
@@ -165,10 +165,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 309,
-        "def": 694,
-        "vel": 250,
-        "crt": 700
+        "atk": 329,
+        "def": 651,
+        "vel": 306,
+        "crt": 245
       },
       "copy": "Dopo aver vinto numerose competizioni, è stato avvicinato da una corporazione interessata alla sua forza naturale.",
       "image": {
@@ -187,10 +187,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 293,
-        "def": 673,
-        "vel": 250,
-        "crt": 700
+        "atk": 317,
+        "def": 626,
+        "vel": 294,
+        "crt": 255
       },
       "copy": "La sua altezza e la sua forza sono naturali, ma un grave infortunio lo ha costretto a interrompere temporaneamente la carriera.",
       "image": {
@@ -209,10 +209,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 299,
-        "def": 660,
-        "vel": 250,
-        "crt": 700
+        "atk": 314,
+        "def": 632,
+        "vel": 300,
+        "crt": 250
       },
       "copy": "Sari lavorava come operatrice specializzata in una gigantesca miniera geotermica.",
       "image": {
@@ -231,10 +231,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 312,
-        "def": 632,
-        "vel": 250,
-        "crt": 700
+        "atk": 326,
+        "def": 608,
+        "vel": 306,
+        "crt": 245
       },
       "copy": "Dopo un devastante ciclone che ha distrutto parte della sua comunità, ha iniziato a organizzare operazioni di recupero e ricostruzione.",
       "image": {
@@ -253,10 +253,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 205,
-        "def": 864,
-        "vel": 400,
-        "crt": 475
+        "atk": 250,
+        "def": 840,
+        "vel": 288,
+        "crt": 260
       },
       "copy": "Tenzin è una guida alpina esperta, cresciuta nelle regioni himalayane del Nepal.",
       "image": {
@@ -275,10 +275,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 200,
-        "def": 891,
-        "vel": 400,
-        "crt": 450
+        "atk": 248,
+        "def": 848,
+        "vel": 306,
+        "crt": 245
       },
       "copy": "Farzana è un'ingegnera specializzata nello sviluppo di strutture e dispositivi per la protezione dalle inondazioni.",
       "image": {
@@ -297,10 +297,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 204,
-        "def": 873,
-        "vel": 400,
-        "crt": 450
+        "atk": 248,
+        "def": 848,
+        "vel": 294,
+        "crt": 255
       },
       "copy": "Nadeesha è un'ex istruttrice di arti marziali che ha dedicato gran parte della propria vita all'insegnamento.",
       "image": {
@@ -319,10 +319,10 @@
       "rarity": "Leggendaria",
       "firstDelivery": true,
       "stats": {
-        "atk": 232,
-        "def": 972,
-        "vel": 400,
-        "crt": 450
+        "atk": 274,
+        "def": 960,
+        "vel": 300,
+        "crt": 250
       },
       "copy": "Khamla è un ricercatore specializzato nello sviluppo di materiali biologici capaci di adattarsi alle condizioni ambientali.",
       "image": {
@@ -341,10 +341,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 211,
-        "def": 846,
-        "vel": 400,
-        "crt": 450
+        "atk": 255,
+        "def": 823,
+        "vel": 306,
+        "crt": 245
       },
       "copy": "Dara è cresciuto in una famiglia di istruttori di arti marziali tradizionali.",
       "image": {

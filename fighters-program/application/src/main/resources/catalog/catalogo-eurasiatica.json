@@ -11,10 +11,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 242,
-        "def": 712,
-        "vel": 550,
-        "crt": 550
+        "atk": 273,
+        "def": 663,
+        "vel": 510,
+        "crt": 245
       },
       "copy": "Nonostante le offerte ricevute, ha sempre rifiutato qualsiasi potenziamento, convinta che la vera abilità derivi dall'allenamento.",
       "image": {
@@ -33,10 +33,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 238,
-        "def": 665,
-        "vel": 550,
-        "crt": 600
+        "atk": 263,
+        "def": 638,
+        "vel": 490,
+        "crt": 255
       },
       "copy": "Arman ha accettato per dimostrare che il valore di un combattente non può essere misurato soltanto attraverso le sue capacità fisiche.",
       "image": {
@@ -55,10 +55,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 278,
-        "def": 505,
-        "vel": 850,
-        "crt": 400
+        "atk": 270,
+        "def": 432,
+        "vel": 780,
+        "crt": 240
       },
       "copy": "Nino proviene da una famiglia che tramanda da generazioni le arti marziali georgiane.",
       "image": {
@@ -77,10 +77,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 263,
-        "def": 500,
-        "vel": 850,
-        "crt": 350
+        "atk": 260,
+        "def": 416,
+        "vel": 720,
+        "crt": 260
       },
       "copy": "Samir lavorava come guida e responsabile della sicurezza per convogli commerciali che attraversavano le zone desertiche del Medio Oriente.",
       "image": {
@@ -99,10 +99,10 @@
       "rarity": "Leggendaria",
       "firstDelivery": true,
       "stats": {
-        "atk": 211,
-        "def": 896,
-        "vel": 500,
-        "crt": 850
+        "atk": 235,
+        "def": 687,
+        "vel": 510,
+        "crt": 941
       },
       "copy": "Lev è un operatore militare conosciuto per la sua capacità di completare incarichi estremamente pericolosi senza mostrare alcuna emozione.",
       "image": {
@@ -121,10 +121,10 @@
       "rarity": "Epica",
       "firstDelivery": true,
       "stats": {
-        "atk": 209,
-        "def": 838,
-        "vel": 500,
-        "crt": 850
+        "atk": 227,
+        "def": 663,
+        "vel": 490,
+        "crt": 979
       },
       "copy": "Anahit è un'ex operatrice di una squadra specializzata nel recupero di persone scomparse nelle regioni montuose dell'Armenia.",
       "image": {
@@ -143,10 +143,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 191,
-        "def": 847,
-        "vel": 500,
-        "crt": 850
+        "atk": 216,
+        "def": 645,
+        "vel": 520,
+        "crt": 922
       },
       "copy": "Bekzod è cresciuto in una piccola comunità dell'Uzbekistan, sviluppando fin da giovane una straordinaria capacità di concentrazione.",
       "image": {
@@ -165,10 +165,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 191,
-        "def": 780,
-        "vel": 500,
-        "crt": 850
+        "atk": 208,
+        "def": 620,
+        "vel": 480,
+        "crt": 998
       },
       "copy": "Leyla è un'ex ingegnera elettronica che lavorava per una corporazione impegnata nello sviluppo di tecnologie energetiche nel Mar Caspio.",
       "image": {
@@ -187,10 +187,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 193,
-        "def": 772,
-        "vel": 500,
-        "crt": 850
+        "atk": 206,
+        "def": 626,
+        "vel": 510,
+        "crt": 941
       },
       "copy": "Iryna è un'ex operatrice militare specializzata nella gestione di sistemi senza pilota.",
       "image": {
@@ -209,10 +209,10 @@
       "rarity": "Rara",
       "firstDelivery": true,
       "stats": {
-        "atk": 321,
-        "def": 666,
-        "vel": 250,
-        "crt": 700
+        "atk": 336,
+        "def": 638,
+        "vel": 294,
+        "crt": 255
       },
       "copy": "Vera lavorava come operatrice di macchinari industriali in una grande struttura estrattiva.",
       "image": {
@@ -231,10 +231,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 301,
-        "def": 653,
-        "vel": 250,
-        "crt": 725
+        "atk": 320,
+        "def": 620,
+        "vel": 312,
+        "crt": 240
       },
       "copy": "Nurlan proviene da una famiglia di lottatori e ha dedicato la propria vita alla pratica del Qazaq Kuresi.",
       "image": {
@@ -253,10 +253,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 302,
-        "def": 653,
-        "vel": 250,
-        "crt": 700
+        "atk": 320,
+        "def": 620,
+        "vel": 288,
+        "crt": 260
       },
       "copy": "Baran è un celebre lottatore turco, conosciuto per la sua straordinaria forza e per la capacità di sfuggire anche alle prese più difficili.",
       "image": {
@@ -275,10 +275,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 200,
-        "def": 891,
-        "vel": 400,
-        "crt": 450
+        "atk": 255,
+        "def": 823,
+        "vel": 300,
+        "crt": 250
       },
       "copy": "Aram è un ex soccorritore specializzato nelle operazioni in montagna.",
       "image": {
@@ -297,10 +297,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 204,
-        "def": 873,
-        "vel": 400,
-        "crt": 450
+        "atk": 252,
+        "def": 832,
+        "vel": 306,
+        "crt": 245
       },
       "copy": "Oksana accetta, sperando che i risultati delle sperimentazioni possano migliorare la sicurezza delle future squadre di soccorso.",
       "image": {
@@ -319,10 +319,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 211,
-        "def": 846,
-        "vel": 400,
-        "crt": 450
+        "atk": 252,
+        "def": 832,
+        "vel": 294,
+        "crt": 255
       },
       "copy": "Aizada è un'ex campionessa di Alysh, cresciuta nelle regioni montuose del Kirghizistan.",
       "image": {
@@ -341,10 +341,10 @@
       "rarity": "Comune",
       "firstDelivery": true,
       "stats": {
-        "atk": 213,
-        "def": 837,
-        "vel": 400,
-        "crt": 450
+        "atk": 250,
+        "def": 840,
+        "vel": 312,
+        "crt": 240
       },
       "copy": "Radu lavorava come responsabile della sicurezza di alcune infrastrutture sotterranee nei Carpazi.",
       "image": {
