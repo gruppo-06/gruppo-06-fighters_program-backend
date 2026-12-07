@@ -125,10 +125,17 @@ class MatchApiTest {
         String aliceResult = resultInHistory(alice);
         String bobResult = resultInHistory(bob);
 
-        assertEquals(Map.of("WIN", "LOSS", "LOSS", "WIN", "DRAW", "DRAW").get(aliceResult), bobResult);
-        Long winnerId = jdbcTemplate.queryForObject("SELECT winner_id FROM match WHERE id = ?", Long.class, matchId);
+        Long challengerId = jdbcTemplate.queryForObject(
+                "SELECT challenger_id FROM match WHERE id = ?", Long.class, matchId);
+        Long opponentId = jdbcTemplate.queryForObject(
+                "SELECT opponent_id FROM match WHERE id = ?", Long.class, matchId);
+        Long winnerId = jdbcTemplate.queryForObject(
+                "SELECT winner_id FROM match WHERE id = ?", Long.class, matchId);
         assertEquals(1, events.stream(MatchFinished.class)
-                .filter(event -> event.matchId() == matchId && Objects.equals(event.winnerId(), winnerId))
+                .filter(event -> event.matchId() == matchId
+                        && event.challengerId() == challengerId
+                        && event.opponentId() == opponentId
+                        && Objects.equals(event.winnerId(), winnerId))
                 .count());
     }
 

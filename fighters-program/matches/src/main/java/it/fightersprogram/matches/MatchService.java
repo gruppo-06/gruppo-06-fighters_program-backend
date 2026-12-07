@@ -100,7 +100,7 @@ public class MatchService {
 
         match.finish(userId, request.deckId(), winnerId, seed, jsonMapper.writeValueAsString(result.log()),
                 jsonMapper.writeValueAsString(challengerDeck), jsonMapper.writeValueAsString(opponentDeck));
-        events.publishEvent(new MatchFinished(match.getId(), winnerId));
+        events.publishEvent(new MatchFinished(match.getId(), match.getChallengerId(), match.getOpponentId(), winnerId));
         return toReplay(match);
     }
 
