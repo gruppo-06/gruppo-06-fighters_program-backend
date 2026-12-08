@@ -7,7 +7,17 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.fightersprogram.common.error.ConflictException;
+import it.fightersprogram.common.error.NotFoundException;
+import it.fightersprogram.cosmetics.SkinService;
+import it.fightersprogram.cosmetics.SkinView;
+import it.fightersprogram.economy.CreditService;
+import it.fightersprogram.economy.CreditType;
 import it.fightersprogram.matches.MatchFinished;
+import it.fightersprogram.progression.domain.BattlePassClaimId;
+import it.fightersprogram.progression.domain.BattlePassClaimRepository;
+import it.fightersprogram.progression.domain.BattlePassProgress;
+import it.fightersprogram.progression.domain.BattlePassProgressId;
 import it.fightersprogram.progression.domain.BattlePassProgressRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -15,16 +25,22 @@ import lombok.RequiredArgsConstructor;
  * Battle pass XP of the running season: every finished match inside the season window gives the match XP to
  * both players and the win XP extra to the winner, so a draw pays only the match XP. A match outside the
  * season awards nothing. The level of an XP total is the highest level whose threshold it has reached.
+ * Claiming a reached level stores the claim and grants its configured reward in the same transaction.
  */
 @Service
 @RequiredArgsConstructor
 public class BattlePassService {
 
     static final String CONSUMER_NAME = "battle-pass";
+    static final String CLAIM_PREFIX = "battle-pass:";
+    static final String SKIN_GRANT_REASON = "BATTLE_PASS";
 
     private final MatchDeduplicator deduplicator;
     private final BattlePassProgressRepository progressRepository;
+    private final BattlePassClaimRepository claimRepository;
     private final BattlePassProperties properties;
+    private final CreditService creditService;
+    private final SkinService skinService;
     private final Clock clock;
 
     @Transactional
@@ -38,6 +54,33 @@ public class BattlePassService {
         }
         addXp(event.challengerId(), Objects.equals(event.winnerId(), event.challengerId()));
         addXp(event.opponentId(), Objects.equals(event.winnerId(), event.opponentId()));
+    }
+
+    /**
+     * Claims a reached level of the running season and grants its reward. The claim and the reward are written
+     * in one transaction, so a failed grant leaves the level claimable. A concurrent double claim inserts only
+     * one row and pays once.
+     */
+    @Transactional
+    public void claim(long userId, int level) {
+        if (level < 1 || level > properties.levels().size()) {
+            throw new NotFoundException("Battle pass level not found: " + level);
+        }
+        String seasonCode = properties.seasonCode();
+        int xp = progressRepository.findById(new BattlePassProgressId(userId, seasonCode))
+                .map(BattlePassProgress::getXp)
+                .orElse(0);
+        if (levelOf(xp) < level) {
+            throw new ConflictException("Battle pass level " + level + " has not been reached yet");
+        }
+        BattlePassClaimId claimId = new BattlePassClaimId(userId, seasonCode, (short) level);
+        if (claimRepository.existsById(claimId)) {
+            throw new ConflictException("Battle pass level " + level + " has already been claimed");
+        }
+        if (claimRepository.insertIfAbsent(userId, seasonCode, level) != 1) {
+            throw new ConflictException("Battle pass level " + level + " has already been claimed");
+        }
+        grant(userId, properties.rewardFor(level));
     }
 
     /**
@@ -58,5 +101,17 @@ public class BattlePassService {
     private void addXp(long userId, boolean won) {
         int xp = properties.xpPerMatch() + (won ? properties.xpPerWin() : 0);
         progressRepository.addXp(userId, properties.seasonCode(), xp);
+    }
+
+    private void grant(long userId, BattlePassReward reward) {
+        switch (reward.type()) {
+            case CREDITS -> creditService.credit(userId, reward.amount(), CreditType.BATTLE_PASS,
+                    CLAIM_PREFIX + userId + ":" + properties.seasonCode() + ":" + reward.level(),
+                    "Pass battaglia livello " + reward.level());
+            case SKIN -> {
+                SkinView skin = skinService.findByCode(reward.skinCode());
+                skinService.grant(userId, skin.id(), SKIN_GRANT_REASON);
+            }
+        }
     }
 }
