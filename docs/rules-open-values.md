@@ -94,4 +94,50 @@ and the legendary of each faction; everything else is provisional.
 | Rarity of non-legendary cards | `catalogo-*.json` | 8 Comune, 4 Rara, 3 Epica per faction; Epica and Rara spread over different classes in document order | Provisional (DSG) | Same distribution as the previous delivery, which the deck rules and packs assume |
 | Card stats | `catalogo-*.json` | Values of the previous catalog's cards with the same class and rarity | Provisional (DSG) | Keeps the balance the DSG tuned per class and rarity |
 | Card copy | `catalogo-*.json` | A sentence of the character's story | Provisional (DSG) | |
-||||||| cdfe471
+
+## Progression: trophies, daily challenges, battle pass (#167-#176)
+
+The progression module reads these values from `progression/trophies.json`, `progression/daily-challenges.json` and
+`application.properties` (`game.daily-challenges.*`, `game.battle-pass.*`). The backend picked them so the features are
+playable; the DSG still have to confirm or replace them.
+
+### Trophies
+
+Trophies pay their credits once, on claim. Progress is capped at the target, and a trophy can be claimed only once per
+player. Credits use the `TROPHY` ledger type.
+
+| Value | Where | Provisional value | Status | Rationale |
+|---|---|---|---|---|
+| Prima vittoria (`FIRST_WIN`) | `trophies.json` | Win 1 match, 50 credits | Provisional | Same as a match win (`game.credits.match-win`) |
+| Vinci 5 partite (`WIN_5_MATCHES`) | `trophies.json` | Win 5 matches, 100 credits | Provisional | Five wins pay twice a single win |
+| Veterano (`VETERAN`) | `trophies.json` | Play 20 matches, 150 credits | Provisional | Rewards a steady play history |
+| Collezionista (`COLLECTOR`) | `trophies.json` | Own 40 different cards, 200 credits | Provisional | Largest reward, for the longest goal |
+
+### Daily challenges
+
+Each player gets a fixed set of challenges for the whole game day (Europe/Rome), which ends at midnight. The set is drawn
+from the six templates with a seed made of the player and the date, so it is stable across reads. Each finished match advances `PLAY_MATCHES` challenges, and only a win advances `WIN_MATCHES` challenges.
+Credits use the `DAILY_CHALLENGE` ledger type.
+
+| Value | Where | Provisional value | Status | Rationale |
+|---|---|---|---|---|
+| Challenges per day | `game.daily-challenges.per-day` | 3 | Provisional | Three quick goals a day, without flooding the screen |
+| Play 1 / 3 / 5 matches | `daily-challenges.json` | 10 / 20 / 30 credits | Provisional | The reward grows with the target |
+| Win 1 / 2 / 3 matches | `daily-challenges.json` | 15 / 30 / 45 credits | Provisional | Winning is harder than playing, so win goals pay more than play goals |
+
+### Battle pass
+
+Every finished match inside the season gives XP to both players, and the winner gets extra XP. A match after the season
+ends awards nothing. Reached levels can be claimed until the claim grace ends, then claims are refused. Credit rewards
+use the `BATTLE_PASS` ledger type.
+
+| Value | Where | Provisional value | Status | Rationale |
+|---|---|---|---|---|
+| Season code | `game.battle-pass.season-code` | `S1` | Provisional (#173) | First season |
+| Season window | `game.battle-pass.starts-on`, `ends-on` | 1 December 2026 to 28 February 2027 (game days, Europe/Rome) | Provisional (#173) | Three months, like a quarter |
+| XP per match | `game.battle-pass.xp-per-match` | 50 for each player, draws included | Provisional (#173) | A played match always moves the pass |
+| XP per win | `game.battle-pass.xp-per-win` | 50 extra for the winner (100 XP for a win) | Provisional (#173) | A win moves the pass twice as far as a draw or a loss |
+| Level thresholds (total season XP) | `game.battle-pass.levels` | 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000 | Provisional (#173) | Level 10 needs 40 wins or 80 played matches in the season |
+| Rewards | `game.battle-pass.rewards[N]` | L1 50 credits, L2 60, L3 skin `SK_AV_001`, L4 80, L5 100, L6 120, L7 skin `SK_AV_002`, L8 160, L9 180, L10 250 credits | Provisional (#173) | Credits rise with the level, and the skins are the two avatars at levels 3 and 7 |
+| Claim grace | `game.battle-pass.claim-grace-days` | 7 days after the season ends, so claims close on 7 March 2027 | Provisional (#173) | A week to claim the levels reached in the last days |
+
