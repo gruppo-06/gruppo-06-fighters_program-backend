@@ -236,6 +236,12 @@ Tutti richiedono `Authorization: Bearer <token>`, tranne registrazione, login e 
 | `GET /api/trades/{id}` | Dettaglio dello scambio (solo partecipanti) |
 | `POST /api/trades/{id}/accept` | Accetta uno scambio e trasferisce le carte; supporta `Idempotency-Key` |
 | `POST /api/trades/{id}/decline`, `POST /api/trades/{id}/cancel` | Rifiuta uno scambio ricevuto o annulla uno proposto |
+| `GET /api/me/trophies` | Trofei con avanzamento, completamento e stato del ritiro, nell'ordine del catalogo |
+| `POST /api/me/trophies/{code}/claim` | Ritira il premio in crediti di un trofeo completato; supporta `Idempotency-Key` |
+| `GET /api/me/daily-challenges` | Sfide giornaliere di oggi (giorno di gioco: Europe/Rome) con avanzamento, completamento e stato del ritiro |
+| `POST /api/me/daily-challenges/{code}/claim` | Ritira il premio in crediti di una sfida giornaliera completata e restituisce l'elenco aggiornato; supporta `Idempotency-Key` |
+| `GET /api/me/battle-pass` | Stagione in corso con XP, livello e premio di ogni livello, con stato del ritiro |
+| `POST /api/me/battle-pass/levels/{level}/claim` | Ritira il premio di un livello raggiunto e restituisce il pass aggiornato; supporta `Idempotency-Key` |
 
 Il frontend usa `GET /api/players/{nickname}/appearance` per aggiungere avatar e varianti grafiche a profilo, collezione
 e replay. Questi endpoint restituiscono i dati di gioco senza skin: il frontend unisce l'aspetto cosmetico alla risposta
