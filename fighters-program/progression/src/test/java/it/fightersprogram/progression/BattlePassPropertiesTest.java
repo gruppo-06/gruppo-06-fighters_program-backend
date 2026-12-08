@@ -1,0 +1,162 @@
+package it.fightersprogram.progression;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.annotation.Configuration;
+
+class BattlePassPropertiesTest {
+
+    private static final List<Integer> PROVISIONAL_LEVELS =
+            List.of(100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000);
+
+    @Test
+    void holdsTheSeasonConfiguration() {
+        BattlePassProperties properties = properties(PROVISIONAL_LEVELS);
+
+        assertEquals("S1", properties.seasonCode());
+        assertEquals(LocalDate.of(2026, 12, 1), properties.startsOn());
+        assertEquals(LocalDate.of(2027, 2, 28), properties.endsOn());
+        assertEquals(50, properties.xpPerMatch());
+        assertEquals(50, properties.xpPerWin());
+        assertEquals(PROVISIONAL_LEVELS, properties.levels());
+        assertEquals(7, properties.claimGraceDays());
+    }
+
+    @Test
+    void theSeasonWindowIsInclusiveOnBothEnds() {
+        BattlePassProperties properties = properties(PROVISIONAL_LEVELS);
+
+        assertFalse(properties.isActiveOn(LocalDate.of(2026, 11, 30)));
+        assertTrue(properties.isActiveOn(LocalDate.of(2026, 12, 1)));
+        assertTrue(properties.isActiveOn(LocalDate.of(2027, 2, 28)));
+        assertFalse(properties.isActiveOn(LocalDate.of(2027, 3, 1)));
+    }
+
+    @Test
+    void aSingleDaySeasonIsValid() {
+        BattlePassProperties properties = new BattlePassProperties("S1", LocalDate.of(2026, 12, 1),
+                LocalDate.of(2026, 12, 1), 50, 50, PROVISIONAL_LEVELS, 7);
+
+        assertTrue(properties.isActiveOn(LocalDate.of(2026, 12, 1)));
+        assertFalse(properties.isActiveOn(LocalDate.of(2026, 12, 2)));
+    }
+
+    @Test
+    void failsFastOnMissingLevels() {
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> properties(null));
+
+        assertTrue(ex.getMessage().contains("levels"));
+    }
+
+    @Test
+    void failsFastOnEmptyLevels() {
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> properties(List.of()));
+
+        assertTrue(ex.getMessage().contains("levels"));
+    }
+
+    @Test
+    void failsFastOnNonIncreasingLevels() {
+        assertThrows(IllegalStateException.class, () -> properties(List.of(100, 100)));
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> properties(List.of(250, 100)));
+
+        assertTrue(ex.getMessage().contains("strictly increasing"));
+    }
+
+    @Test
+    void failsFastOnNegativeLevelThreshold() {
+        IllegalStateException ex =
+                assertThrows(IllegalStateException.class, () -> properties(List.of(100, -50, 450)));
+
+        assertTrue(ex.getMessage().contains("level 2"));
+        assertTrue(ex.getMessage().contains("-50"));
+    }
+
+    @Test
+    void failsFastOnNegativeXpPerMatch() {
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+                () -> new BattlePassProperties("S1", LocalDate.of(2026, 12, 1), LocalDate.of(2027, 2, 28),
+                        -50, 50, PROVISIONAL_LEVELS, 7));
+
+        assertTrue(ex.getMessage().contains("xp-per-match"));
+        assertTrue(ex.getMessage().contains("-50"));
+    }
+
+    @Test
+    void failsFastOnNegativeXpPerWin() {
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+                () -> new BattlePassProperties("S1", LocalDate.of(2026, 12, 1), LocalDate.of(2027, 2, 28),
+                        50, -50, PROVISIONAL_LEVELS, 7));
+
+        assertTrue(ex.getMessage().contains("xp-per-win"));
+        assertTrue(ex.getMessage().contains("-50"));
+    }
+
+    @Test
+    void failsFastWhenEndsOnIsBeforeStartsOn() {
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+                () -> new BattlePassProperties("S1", LocalDate.of(2027, 2, 28), LocalDate.of(2026, 12, 1),
+                        50, 50, PROVISIONAL_LEVELS, 7));
+
+        assertTrue(ex.getMessage().contains("ends-on"));
+        assertTrue(ex.getMessage().contains("starts-on"));
+    }
+
+    @Test
+    void bindingDefaultsClaimGraceDaysToSeven() {
+        applicationContext()
+                .withPropertyValues(
+                        "game.battle-pass.season-code=S1",
+                        "game.battle-pass.starts-on=2026-12-01",
+                        "game.battle-pass.ends-on=2027-02-28",
+                        "game.battle-pass.xp-per-match=50",
+                        "game.battle-pass.xp-per-win=50",
+                        "game.battle-pass.levels=100,250,450,700,1000,1400,1900,2500,3200,4000")
+                .run(context -> assertEquals(7, context.getBean(BattlePassProperties.class).claimGraceDays()));
+    }
+
+    @Test
+    void bindingReadsTheSeasonProperties() {
+        applicationContext()
+                .withPropertyValues(
+                        "game.battle-pass.season-code=S1",
+                        "game.battle-pass.starts-on=2026-12-01",
+                        "game.battle-pass.ends-on=2027-02-28",
+                        "game.battle-pass.xp-per-match=50",
+                        "game.battle-pass.xp-per-win=50",
+                        "game.battle-pass.levels=100,250,450,700,1000,1400,1900,2500,3200,4000",
+                        "game.battle-pass.claim-grace-days=7")
+                .run(context -> {
+                    BattlePassProperties properties = context.getBean(BattlePassProperties.class);
+                    assertEquals("S1", properties.seasonCode());
+                    assertEquals(LocalDate.of(2026, 12, 1), properties.startsOn());
+                    assertEquals(LocalDate.of(2027, 2, 28), properties.endsOn());
+                    assertEquals(50, properties.xpPerMatch());
+                    assertEquals(50, properties.xpPerWin());
+                    assertEquals(PROVISIONAL_LEVELS, properties.levels());
+                    assertEquals(7, properties.claimGraceDays());
+                });
+    }
+
+    private ApplicationContextRunner applicationContext() {
+        return new ApplicationContextRunner().withUserConfiguration(EnableBattlePassProperties.class);
+    }
+
+    private static BattlePassProperties properties(List<Integer> levels) {
+        return new BattlePassProperties("S1", LocalDate.of(2026, 12, 1), LocalDate.of(2027, 2, 28), 50, 50, levels, 7);
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @EnableConfigurationProperties(BattlePassProperties.class)
+    static class EnableBattlePassProperties {
+    }
+}
