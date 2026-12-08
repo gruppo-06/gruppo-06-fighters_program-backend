@@ -1,11 +1,18 @@
 package it.fightersprogram.progression.domain;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface BattlePassClaimRepository extends JpaRepository<BattlePassClaim, BattlePassClaimId> {
+
+    /**
+     * Every level the player has claimed in the given season.
+     */
+    List<BattlePassClaim> findAllByUserIdAndSeasonCode(long userId, String seasonCode);
 
     /**
      * Inserts the claim of a level only if it is not claimed yet and returns the number of inserted rows:

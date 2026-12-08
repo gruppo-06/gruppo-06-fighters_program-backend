@@ -115,7 +115,10 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         return path.matches("/api/trades/[^/]+/accept") || path.matches("/api/matches/[^/]+/accept")
                 || path.matches("/api/skins/[^/]+/purchase") || path.matches("/api/packs/[^/]+/open")
-                || path.equals("/api/me/credits/daily");
+                || path.equals("/api/me/credits/daily")
+                || path.matches("/api/me/trophies/[^/]+/claim")
+                || path.matches("/api/me/daily-challenges/[^/]+/claim")
+                || path.matches("/api/me/battle-pass/levels/[^/]+/claim");
     }
 
     private static String requestHash(HttpServletRequest request, byte[] body) {

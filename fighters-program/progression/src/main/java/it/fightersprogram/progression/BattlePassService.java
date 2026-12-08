@@ -2,7 +2,11 @@ package it.fightersprogram.progression;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,12 +61,39 @@ public class BattlePassService {
     }
 
     /**
+     * The battle pass of the running season without side effects: the season window, the player's XP and level,
+     * the XP the next level needs (null at the last level) and every level with its reward and claim state.
+     */
+    @Transactional(readOnly = true)
+    public BattlePassView view(long userId) {
+        String seasonCode = properties.seasonCode();
+        int xp = progressRepository.findById(new BattlePassProgressId(userId, seasonCode))
+                .map(BattlePassProgress::getXp)
+                .orElse(0);
+        int level = levelOf(xp);
+        Set<Integer> claimedLevels = claimRepository.findAllByUserIdAndSeasonCode(userId, seasonCode).stream()
+                .map(claim -> claim.getLevel().intValue())
+                .collect(Collectors.toSet());
+        List<BattlePassLevelView> levels = IntStream.rangeClosed(1, properties.levels().size())
+                .mapToObj(levelNumber -> new BattlePassLevelView(
+                        levelNumber,
+                        properties.levels().get(levelNumber - 1),
+                        rewardView(properties.rewardFor(levelNumber)),
+                        levelNumber <= level,
+                        claimedLevels.contains(levelNumber)))
+                .toList();
+        Integer nextLevelXp = level < properties.levels().size() ? properties.levels().get(level) : null;
+        return new BattlePassView(seasonCode, properties.startsOn(), properties.endsOn(),
+                properties.isActiveOn(LocalDate.now(clock)), xp, level, nextLevelXp, levels);
+    }
+
+    /**
      * Claims a reached level of the running season and grants its reward. The claim and the reward are written
      * in one transaction, so a failed grant leaves the level claimable. A concurrent double claim inserts only
      * one row and pays once.
      */
     @Transactional
-    public void claim(long userId, int level) {
+    public BattlePassView claim(long userId, int level) {
         if (level < 1 || level > properties.levels().size()) {
             throw new NotFoundException("Battle pass level not found: " + level);
         }
@@ -81,6 +112,7 @@ public class BattlePassService {
             throw new ConflictException("Battle pass level " + level + " has already been claimed");
         }
         grant(userId, properties.rewardFor(level));
+        return view(userId);
     }
 
     /**
@@ -101,6 +133,17 @@ public class BattlePassService {
     private void addXp(long userId, boolean won) {
         int xp = properties.xpPerMatch() + (won ? properties.xpPerWin() : 0);
         progressRepository.addXp(userId, properties.seasonCode(), xp);
+    }
+
+    private BattlePassRewardView rewardView(BattlePassReward reward) {
+        return switch (reward.type()) {
+            case CREDITS -> new BattlePassRewardView(reward.type().name(), reward.amount(), null);
+            case SKIN -> {
+                SkinView skin = skinService.findByCode(reward.skinCode());
+                yield new BattlePassRewardView(reward.type().name(), null,
+                        new BattlePassSkinView(skin.code(), skin.name()));
+            }
+        };
     }
 
     private void grant(long userId, BattlePassReward reward) {
