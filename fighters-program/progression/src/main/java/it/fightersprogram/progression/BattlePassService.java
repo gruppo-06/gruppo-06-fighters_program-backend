@@ -27,9 +27,10 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Battle pass XP of the running season: every finished match inside the season window gives the match XP to
- * both players and the win XP extra to the winner, so a draw pays only the match XP. A match outside the
- * season awards nothing. The level of an XP total is the highest level whose threshold it has reached.
- * Claiming a reached level stores the claim and grants its configured reward in the same transaction.
+ * both players and the win XP extra to the winner, so a draw pays only the match XP. A match after the season
+ * awards nothing. The level of an XP total is the highest level whose threshold it has reached. Claiming a
+ * reached level stores the claim and grants its configured reward in the same transaction; levels reached before
+ * the season ends remain claimable for the configured claim grace days, then claims are refused.
  */
 @Service
 @RequiredArgsConstructor
@@ -96,6 +97,10 @@ public class BattlePassService {
     public BattlePassView claim(long userId, int level) {
         if (level < 1 || level > properties.levels().size()) {
             throw new NotFoundException("Battle pass level not found: " + level);
+        }
+        if (!properties.isClaimWindowOpenOn(LocalDate.now(clock))) {
+            throw new ConflictException(
+                    "The battle pass claim window closed on " + properties.claimsCloseOn());
         }
         String seasonCode = properties.seasonCode();
         int xp = progressRepository.findById(new BattlePassProgressId(userId, seasonCode))
