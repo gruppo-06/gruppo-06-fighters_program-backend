@@ -8,10 +8,11 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
  * Battle pass season configuration (game.battle-pass.*): the season window over Europe/Rome game days, the XP
- * a finished match awards and the total XP each level needs, plus exactly one reward per level. The application
- * refuses to start on an inconsistent season: missing or empty levels, levels that are negative or not strictly
- * increasing, negative XP values or an end date before the start date, missing rewards, rewards for unknown
- * levels or duplicate rewards.
+ * a finished match awards and the total XP each level needs, plus exactly one reward per level and the days after
+ * the season in which reached levels can still be claimed. The application refuses to start on an inconsistent
+ * season: missing or empty levels, levels that are negative or not strictly increasing, negative XP values, a
+ * negative claim grace or an end date before the start date, missing rewards, rewards for unknown levels or
+ * duplicate rewards.
  */
 @ConfigurationProperties("game.battle-pass")
 public record BattlePassProperties(String seasonCode, LocalDate startsOn, LocalDate endsOn, int xpPerMatch,
@@ -52,6 +53,11 @@ public record BattlePassProperties(String seasonCode, LocalDate startsOn, LocalD
             throw new IllegalStateException(
                     "Invalid battle pass configuration: game.battle-pass.ends-on must not be before game.battle-pass.starts-on");
         }
+        if (claimGraceDays < 0) {
+            throw new IllegalStateException(
+                    "Invalid battle pass configuration: game.battle-pass.claim-grace-days must be >= 0, got "
+                            + claimGraceDays);
+        }
         validateRewards(levels, rewards);
     }
 
@@ -71,6 +77,21 @@ public record BattlePassProperties(String seasonCode, LocalDate startsOn, LocalD
      */
     public boolean isActiveOn(LocalDate date) {
         return !date.isBefore(startsOn) && !date.isAfter(endsOn);
+    }
+
+    /**
+     * The last game day on which a reached level can still be claimed: the season's last day plus the claim
+     * grace days. A claim after it is refused.
+     */
+    public LocalDate claimsCloseOn() {
+        return endsOn.plusDays(claimGraceDays);
+    }
+
+    /**
+     * Whether reached levels can be claimed on the given game day: inside the season or within its claim grace.
+     */
+    public boolean isClaimWindowOpenOn(LocalDate date) {
+        return !date.isBefore(startsOn) && !date.isAfter(claimsCloseOn());
     }
 
     private static void validateRewards(List<Integer> levels, List<BattlePassReward> rewards) {
