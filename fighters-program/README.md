@@ -29,8 +29,11 @@ Restano un monolite (un solo processo, un solo database), quindi niente microser
 | `identity` | `fighters-program-identity` | Utenti, registrazione, login, JWT |
 | `economy` | `fighters-program-economy` | Crediti e pacchetti |
 | `trading` | `fighters-program-trading` | Scambi tra utenti |
+| `cosmetics` | `fighters-program-cosmetics` | Catalogo e proprietà delle skin cosmetiche |
 | `matches` | `fighters-program-matches` | Sfide, simulazione, replay, storico |
+|`progression` | `fighters-program-progression` | Statistiche giocatore, trofei, sfide giornaliere e pass battaglia |
 | `application` | `fighters-program-application` | Main, configurazione, migrazioni. Unico avviabile |
+
 
 Dipendenze tra moduli (`X → Y` significa che `X` dipende da `Y`):
 
@@ -42,7 +45,9 @@ collection   →  common
 identity     →  common
 economy      →  common
 trading      →  common
+cosmetics    →  common, catalog, collection, identity, economy
 matches      →  common, core
+progression  →  common, identity, matches, collection, economy
 application  →  tutti gli altri moduli
 ```
 
@@ -50,7 +55,7 @@ Regole di dipendenza:
 
 1. `core` non dipende da nulla dell'app: solo `java..`.
 2. `common` non dipende da nessun modulo di dominio né dal core.
-3. Un modulo di dominio dipende da `common` e, se gli serve il motore, da `core`. Mai da un altro modulo di dominio.
+3. Un modulo di dominio dipende da `common` e, se gli serve il motore, da `core`. Le dipendenze tra moduli di dominio sono esplicite nella tabella sopra e usano solo le API pubbliche nella radice del package.
 4. `application` dipende da tutti e li mette insieme.
 
 ## 3. Struttura interna di un modulo
@@ -121,7 +126,7 @@ Il modulo `catalog` non conosce né il controller di un altro modulo, né le sue
 
 - Configurazione in `application`, package `it.fightersprogram.config` (`SecurityConfig`): è il composition root.
 - Sessione stateless, JWT come resource server OAuth2.
-- Pubblici: `GET /api/cards/**`, Swagger (`/swagger-ui/**`, `/v3/api-docs/**`), `/actuator/health`. Tutto il resto richiede autenticazione.
+- Pubblici: `GET /api/cards/**`, `GET /api/skins/**`, Swagger (`/swagger-ui/**`, `/v3/api-docs/**`), `/actuator/health`. Tutto il resto richiede autenticazione.
 - Errori di sicurezza nello stesso formato JSON di `common`.
 - CORS su `/api/**` solo per le origini in `app.cors.allowed-origins` (`CORS_ALLOWED_ORIGINS`), con gli header `Authorization`, `Content-Type` e `Idempotency-Key`.
 
@@ -145,6 +150,11 @@ La configurazione (`application/src/main/resources/application.properties`) legg
 | `SPRING_DATASOURCE_PASSWORD` | `fighters` |
 | `SPRING_DATA_REDIS_HOST` | `localhost` |
 | `SPRING_DATA_REDIS_PORT` | `6379` |
+| `RATELIMIT_ENABLED` | `true` |
+| `RATELIMIT_GENERAL_PER_MINUTE` | `120` |
+| `RATELIMIT_AUTH_PER_MINUTE` | `10` |
+| `IDENTITY_LOCKOUT_MAX_ATTEMPTS` | `5` (tentativi di login falliti prima del blocco temporaneo) |
+| `IDENTITY_LOCKOUT_DURATION` | `15m` (durata del blocco dopo tentativi falliti) |
 | `CATALOG_IMPORT_ENABLED` | `true` (importa all'avvio i JSON del catalogo) |
 | `CATALOG_IMPORT_LOCATION` | `classpath*:catalog/*.json` |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` (dev server di Vite); più origini separate da virgola |
@@ -169,6 +179,7 @@ Ogni errore dell'API ha la forma `{ "code": "...", "message": "...", "details": 
 | 404 | `NOT_FOUND` | Risorsa inesistente o non visibile all'utente |
 | 409 | `CONFLICT` | Duplicato o stato incompatibile (email già usata, sfida già chiusa) |
 | 422 | `INVALID_DECK` | Mazzo che viola le regole; `details` elenca le violazioni |
+| 429 | `TOO_MANY_REQUESTS` | Richieste oltre il limite; `Retry-After` indica i secondi prima del nuovo tentativo |
 
 ### Violazioni del mazzo
 
@@ -198,28 +209,45 @@ Tutti richiedono `Authorization: Bearer <token>`, tranne registrazione, login e 
 | `POST /api/auth/login` | Restituisce `{ accessToken, expiresIn }` |
 | `GET /api/me` | Profilo dell'utente corrente |
 | `GET /api/cards`, `GET /api/cards/{code}` | Catalogo pubblico (l'elenco mostra solo le carte attive) |
+| `GET /api/skins`, `GET /api/skins/{code}` | Catalogo pubblico delle skin attive, filtrabile per tipo e carta |
+| `POST /api/skins/{id}/purchase` | Acquista una skin con crediti |
+| `GET /api/me/skins` | Skin possedute dall'utente autenticato, con data di acquisizione |
+| `PUT /api/me/skins/avatar`, `PUT /api/me/skins/cards/{cardId}` | Seleziona avatar e varianti delle carte possedute |
+| `GET /api/players/{nickname}/appearance` | Aspetto cosmetico del giocatore (solo utenti autenticati) |
 | `POST /api/admin/cards`, `PUT /api/admin/cards/{code}` | Crea o modifica una carta (solo ADMIN); l'importer non la sovrascrive più |
 | `DELETE /api/admin/cards/{code}` | Disattiva una carta (solo ADMIN): esce da catalogo e pacchetti, resta nelle collezioni; `PUT` con `"active": true` la riattiva |
 | `GET /api/me/collection`, `GET /api/me/collection/progress` | Carte possedute e avanzamento per fazione |
 | `GET /api/me/credits` | Saldo crediti (somma dei movimenti) e ultimi 20 movimenti |
-| `GET/POST /api/me/credits/daily` | Stato e ritiro del bonus giornaliero, con serie di giorni consecutivi (giorno di gioco: Europe/Rome) |
+| `GET/POST /api/me/credits/daily` | Stato e ritiro del bonus giornaliero, con serie di giorni consecutivi (giorno di gioco: Europe/Rome); il POST supporta `Idempotency-Key` |
 | `GET /api/packs`, `GET /api/packs/{id}` | Pacchetti attivi con prezzo e carte per rarità (pubblici) |
-| `POST /api/packs/{id}/open` | Apre un pacchetto: addebito e carte in un'unica transazione; header `Idempotency-Key` obbligatorio, saldo insufficiente 402 |
+| `POST /api/packs/{id}/open` | Apre un pacchetto: addebito e carte in un'unica transazione; header `Idempotency-Key` facoltativo per rendere ripetibile la richiesta, saldo insufficiente 402 |
 | `POST /api/admin/users/{nickname}/credits` | Accredito o addebito manuale (solo ADMIN, header `Idempotency-Key`) |
 | `GET/POST /api/admin/packs`, `PUT/DELETE /api/admin/packs/{id}` | Gestione dei pacchetti (solo ADMIN); `DELETE` li disattiva |
 | `POST /api/me/decks/validate` | Verifica un mazzo senza salvarlo |
 | `GET/POST /api/me/decks`, `GET/PUT/DELETE /api/me/decks/{id}` | Mazzi dell'utente |
 | `POST /api/matches` | Sfida un giocatore: `{ opponentNickname, deckId }` |
 | `GET /api/matches/incoming`, `GET /api/matches/outgoing` | Sfide ricevute in attesa e sfide inviate |
-| `POST /api/matches/{id}/accept` | Accetta con `{ deckId }`: il server simula e restituisce il replay; il vincitore riceve 50 crediti |
+| `POST /api/matches/{id}/accept` | Accetta con `{ deckId }`: il server simula e restituisce il replay; il vincitore riceve 50 crediti; supporta `Idempotency-Key` |
 | `POST /api/matches/{id}/decline`, `POST /api/matches/{id}/cancel` | Rifiuta (sfidato) o annulla (sfidante) |
 | `GET /api/matches/{id}` | Replay: mazzi e log turno per turno (solo partecipanti) |
 | `GET /api/matches/history` | Storico paginato con esito `WIN`, `LOSS`, `DRAW` |
 | `POST /api/trades` | Propone uno scambio a un altro giocatore |
 | `GET /api/trades/incoming`, `GET /api/trades/outgoing` | Scambi ricevuti PENDING e scambi inviati in ogni stato |
 | `GET /api/trades/{id}` | Dettaglio dello scambio (solo partecipanti) |
-| `POST /api/trades/{id}/accept` | Accetta uno scambio e trasferisce le carte |
+| `POST /api/trades/{id}/accept` | Accetta uno scambio e trasferisce le carte; supporta `Idempotency-Key` |
 | `POST /api/trades/{id}/decline`, `POST /api/trades/{id}/cancel` | Rifiuta uno scambio ricevuto o annulla uno proposto |
+| `GET /api/me/trophies` | Trofei con avanzamento, completamento e stato del ritiro, nell'ordine del catalogo |
+| `POST /api/me/trophies/{code}/claim` | Ritira il premio in crediti di un trofeo completato; supporta `Idempotency-Key` |
+| `GET /api/me/daily-challenges` | Sfide giornaliere di oggi (giorno di gioco: Europe/Rome) con avanzamento, completamento e stato del ritiro |
+| `POST /api/me/daily-challenges/{code}/claim` | Ritira il premio in crediti di una sfida giornaliera completata e restituisce l'elenco aggiornato; supporta `Idempotency-Key` |
+| `GET /api/me/battle-pass` | Stagione in corso con XP, livello e premio di ogni livello, con stato del ritiro |
+| `POST /api/me/battle-pass/levels/{level}/claim` | Ritira il premio di un livello raggiunto e restituisce il pass aggiornato; supporta `Idempotency-Key` |
+
+Il frontend usa `GET /api/players/{nickname}/appearance` per aggiungere avatar e varianti grafiche a profilo, collezione
+e replay. Questi endpoint restituiscono i dati di gioco senza skin: il frontend unisce l'aspetto cosmetico alla risposta
+principale. In Swagger tutti gli endpoint del catalogo, del possesso e dell'aspetto sono raccolti nel tag `Skins`.
+
+Sugli endpoint indicati, `Idempotency-Key` è facoltativo (massimo 100 caratteri): riutilizzando la stessa chiave con la stessa richiesta si riceve la risposta originale. Riutilizzarla con una richiesta diversa restituisce 422 `IDEMPOTENCY_KEY_REUSED`; una richiesta concorrente in corso restituisce 409.
 
 ## 10. Test
 

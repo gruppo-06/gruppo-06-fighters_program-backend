@@ -47,7 +47,7 @@ class MatchWinRewardTest {
     @Test
     void directListenerCallIsIdempotentForSameMatchFinished() {
         long userId = insertUser("mwr_user_" + randomSuffix());
-        MatchFinished event = new MatchFinished(unusedMatchId(), userId);
+        MatchFinished event = new MatchFinished(unusedMatchId(), userId, userId + 1, userId);
 
         matchWinReward.onMatchFinished(event);
         matchWinReward.onMatchFinished(event);
@@ -59,7 +59,7 @@ class MatchWinRewardTest {
     @Test
     void drawCreatesNoMovement() {
         long userId = insertUser("mwr_user_" + randomSuffix());
-        MatchFinished event = new MatchFinished(unusedMatchId(), null);
+        MatchFinished event = new MatchFinished(unusedMatchId(), userId, userId + 1, null);
 
         matchWinReward.onMatchFinished(event);
 
@@ -160,7 +160,7 @@ class MatchWinRewardTest {
         String body = mockMvc.perform(post("/api/me/decks")
                 .header(HttpHeaders.AUTHORIZATION, token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(TestDecks.body("Main", TestDecks.starterDeck(jdbcTemplate))))
+                .content(TestDecks.body(jdbcTemplate, token, "Main", TestDecks.starterDeck(jdbcTemplate))))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return idOf(body);

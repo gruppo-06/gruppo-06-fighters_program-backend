@@ -46,9 +46,16 @@
         </dependency>
         <dependency>
             <groupId>it.fightersprogram</groupId>
+            <artifactId>fighters-program-cosmetics</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>it.fightersprogram</groupId>
             <artifactId>fighters-program-matches</artifactId>
         </dependency>
-
+        <dependency>
+            <groupId>it.fightersprogram</groupId>
+            <artifactId>fighters-program-progression</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>

@@ -1,5 +1,7 @@
 package it.fightersprogram.engine;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.SplittableRandom;
 
 /**
@@ -20,6 +22,7 @@ public final class AdvancedRuleSet implements RuleSet {
     private static final double MINIMUM_CRITICAL_CHANCE = 5.0;
     private static final double MAXIMUM_CRITICAL_CHANCE = 40.0;
     private static final double CRITICAL_MULTIPLIER = 2.0;
+    private static final EffectRules.Combo SINGLE_STRIKE = new EffectRules.Combo(1, 1.0);
 
     private final BaseRules rules;
     private final boolean factionBonus;
@@ -98,23 +101,33 @@ public final class AdvancedRuleSet implements RuleSet {
             FighterInPlay initialAttacker = oneInitiates ? one : two;
             FighterInPlay initialDefender = oneInitiates ? two : one;
             StrikeResult initialStrike = strike(initialAttacker, initialDefender);
+            int attackerDefense = initialAttacker.remainingDefense() - initialStrike.reflectedDamage();
+            int defenderDefense = initialDefender.remainingDefense() - initialStrike.rawDamage();
 
-            StrikeResult strikeByOne = oneInitiates ? initialStrike : null;
-            StrikeResult strikeByTwo = oneInitiates ? null : initialStrike;
-            if (!initialStrike.knocksOut(initialDefender)) {
-                StrikeResult secondStrike = strike(initialDefender, initialAttacker);
-                strikeByOne = oneInitiates ? initialStrike : secondStrike;
-                strikeByTwo = oneInitiates ? secondStrike : initialStrike;
-                if (secondStrike.knocksOut(initialAttacker)) {
-                    rememberKnockout(initialAttacker.card(), secondStrike.rawDamage());
-                }
-            } else {
+            StrikeResult secondStrike = null;
+            if (defenderDefense <= 0) {
                 rememberKnockout(initialDefender.card(), initialStrike.rawDamage());
+            } else if (attackerDefense <= 0) {
+                rememberKnockout(initialAttacker.card(), initialStrike.reflectedDamage());
+            } else {
+                secondStrike = strike(withDefense(initialDefender, defenderDefense),
+                        withDefense(initialAttacker, attackerDefense));
+                attackerDefense -= secondStrike.rawDamage();
+                defenderDefense -= secondStrike.reflectedDamage();
+                if (attackerDefense <= 0) {
+                    rememberKnockout(initialAttacker.card(), secondStrike.rawDamage());
+                } else if (defenderDefense <= 0) {
+                    rememberKnockout(initialDefender.card(), secondStrike.reflectedDamage());
+                }
             }
 
-            FighterRound fighterOne = round(one, two, strikeByOne, strikeByTwo, oneInitiates);
-            FighterRound fighterTwo = round(two, one, strikeByTwo, strikeByOne, !oneInitiates);
-            return new RoundResult(fighterOne, fighterTwo);
+            FighterRound attackerRound = round(initialAttacker, initialDefender, initialStrike, secondStrike, true,
+                    attackerDefense);
+            FighterRound defenderRound = round(initialDefender, initialAttacker, secondStrike, initialStrike, false,
+                    defenderDefense);
+            return oneInitiates
+                    ? new RoundResult(attackerRound, defenderRound)
+                    : new RoundResult(defenderRound, attackerRound);
         }
 
         @Override
@@ -140,25 +153,73 @@ public final class AdvancedRuleSet implements RuleSet {
 
         private StrikeResult strike(FighterInPlay attacker, FighterInPlay defender) {
             int effectiveAttack = effectiveAttack(attacker, defender);
+            EffectType comboType = comboOf(attacker);
+            EffectRules.Combo combo = comboType == null ? SINGLE_STRIKE : EffectRules.COMBOS.get(comboType);
+            boolean isPerfectInput = attacker.has(EffectType.PERFECT_INPUT);
             double dodgeChance = dodgeChance(defender.card().speed(), attacker.card().speed());
-            boolean dodged = dodgeRandom.nextDouble() * PERCENT < dodgeChance;
+            double criticalChance = criticalChance(attacker.card().critical());
+
             int rawDamage = 0;
+            int dodgedHits = 0;
             boolean criticalHit = false;
-            if (!dodged) {
-                double variance = 0.85 + 0.30 * varianceRandom.nextDouble();
-                rawDamage = (int) Math.round(effectiveAttack * variance);
-                double criticalChance = criticalChance(attacker.card().critical());
-                criticalHit = criticalRandom.nextDouble() * PERCENT < criticalChance;
-                if (criticalHit) {
-                    rawDamage = (int) Math.round(rawDamage * CRITICAL_MULTIPLIER);
+            for (int hit = 0; hit < combo.hits(); hit++) {
+                boolean dodged = !isPerfectInput && dodgeRandom.nextDouble() * PERCENT < dodgeChance;
+                if (dodged) {
+                    dodgedHits++;
+                    continue;
                 }
+                double variance = 0.85 + 0.30 * varianceRandom.nextDouble();
+                int hitDamage = (int) Math.round(effectiveAttack * combo.attackShare() * variance);
+                boolean isCritical = isPerfectInput || criticalRandom.nextDouble() * PERCENT < criticalChance;
+                if (isCritical) {
+                    hitDamage = (int) Math.round(hitDamage * CRITICAL_MULTIPLIER);
+                }
+                criticalHit |= isCritical;
+                rawDamage += hitDamage;
+            }
+
+            int directHealthDamage = 0;
+            if (attacker.has(EffectType.FINAL_MOVE)) {
+                directHealthDamage = EffectRules.share(rawDamage, EffectRules.FINAL_MOVE_HEALTH_SHARE);
+                rawDamage = 0;
+            } else if (defender.has(EffectType.FRAME_TRAP)) {
+                rawDamage = EffectRules.share(rawDamage, EffectRules.FRAME_TRAP_DAMAGE_TAKEN);
             }
             int damageDealt = Math.min(rawDamage, defender.remainingDefense());
-            return new StrikeResult(effectiveAttack, rawDamage, damageDealt, dodged, criticalHit);
+            int reflectedDamage = defender.has(EffectType.PUNISH)
+                    ? EffectRules.share(damageDealt, EffectRules.PUNISH_REFLECTED_SHARE)
+                    : 0;
+
+            List<EffectType> usedEffects = new ArrayList<>();
+            if (comboType != null) {
+                usedEffects.add(comboType);
+            }
+            if (isPerfectInput) {
+                usedEffects.add(EffectType.PERFECT_INPUT);
+            }
+            return new StrikeResult(effectiveAttack, rawDamage, damageDealt, dodgedHits == combo.hits(), criticalHit,
+                    combo.hits(), reflectedDamage, directHealthDamage, usedEffects);
+        }
+
+        private static EffectType comboOf(FighterInPlay attacker) {
+            return attacker.effects().stream()
+                    .map(EffectCard::type)
+                    .filter(EffectRules.COMBOS::containsKey)
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        private static FighterInPlay withDefense(FighterInPlay fighter, int defense) {
+            return new FighterInPlay(fighter.card(), defense, fighter.effects(), fighter.roundsInPlay());
         }
 
         private int effectiveAttack(FighterInPlay attacker, FighterInPlay defender) {
             int attack = attacker.card().attack();
+            if (attacker.has(EffectType.SUPER_METER)) {
+                double bonus = Math.min(EffectRules.SUPER_METER_MAX_BONUS,
+                        attacker.roundsInPlay() * EffectRules.SUPER_METER_ATTACK_PER_ROUND);
+                attack = (int) Math.round(attack * (1 + bonus));
+            }
             if (!factionBonus || !hasAdvantage(attacker, defender)) {
                 return attack;
             }
@@ -170,15 +231,18 @@ public final class AdvancedRuleSet implements RuleSet {
         }
 
         private FighterRound round(FighterInPlay fighter, FighterInPlay opponent, StrikeResult ownStrike,
-                StrikeResult incomingStrike, boolean struckFirst) {
-            int effectiveAttack = ownStrike == null ? effectiveAttack(fighter, opponent) : ownStrike.effectiveAttack();
-            int damageDealt = ownStrike == null ? 0 : ownStrike.damageDealt();
-            int defenseAfter = fighter.remainingDefense()
-                    - (incomingStrike == null ? 0 : incomingStrike.rawDamage());
-            return new FighterRound(fighter.card(), hasAdvantage(fighter, opponent), effectiveAttack, damageDealt,
+                StrikeResult incomingStrike, boolean struckFirst, int defenseAfter) {
+            boolean hasStruck = ownStrike != null;
+            return new FighterRound(fighter.card(), hasAdvantage(fighter, opponent),
+                    hasStruck ? ownStrike.effectiveAttack() : effectiveAttack(fighter, opponent),
+                    hasStruck ? ownStrike.damageDealt() : 0,
                     fighter.remainingDefense(), Math.max(0, defenseAfter), struckFirst,
                     incomingStrike != null && incomingStrike.dodged(),
-                    ownStrike != null && ownStrike.criticalHit());
+                    hasStruck && ownStrike.criticalHit(),
+                    hasStruck ? ownStrike.hits() : 0,
+                    incomingStrike == null ? 0 : incomingStrike.reflectedDamage(),
+                    hasStruck ? ownStrike.directHealthDamage() : 0,
+                    hasStruck ? ownStrike.usedEffects() : List.of());
         }
 
         private void rememberKnockout(FighterCard loser, int rawDamage) {
@@ -188,10 +252,6 @@ public final class AdvancedRuleSet implements RuleSet {
     }
 
     private record StrikeResult(int effectiveAttack, int rawDamage, int damageDealt, boolean dodged,
-            boolean criticalHit) {
-
-        boolean knocksOut(FighterInPlay defender) {
-            return rawDamage >= defender.remainingDefense();
-        }
+            boolean criticalHit, int hits, int reflectedDamage, int directHealthDamage, List<EffectType> usedEffects) {
     }
 }

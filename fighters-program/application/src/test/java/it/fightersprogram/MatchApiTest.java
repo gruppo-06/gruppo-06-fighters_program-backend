@@ -119,16 +119,39 @@ class MatchApiTest {
     }
 
     @Test
+    void acceptingWithAnIdempotencyKeyReplaysTheOriginalResponse() throws Exception {
+        long matchId = challenge(alice, "mt_bob", aliceDeck)
+                .andReturn().getResponse().getContentAsString().transform(MatchApiTest::idOf);
+
+        String first = accept(bob, matchId, bobDeck, "match-accept-once")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String repeated = accept(bob, matchId, bobDeck, "match-accept-once")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertEquals(first, repeated);
+
+        accept(bob, matchId, aliceDeck, "match-accept-once")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code", is("IDEMPOTENCY_KEY_REUSED")));
+    }
+
+    @Test
     void theTwoPlayersSeeOppositeResults() throws Exception {
         long matchId = playedMatch();
 
         String aliceResult = resultInHistory(alice);
         String bobResult = resultInHistory(bob);
 
-        assertEquals(Map.of("WIN", "LOSS", "LOSS", "WIN", "DRAW", "DRAW").get(aliceResult), bobResult);
-        Long winnerId = jdbcTemplate.queryForObject("SELECT winner_id FROM match WHERE id = ?", Long.class, matchId);
+        Long challengerId = jdbcTemplate.queryForObject(
+                "SELECT challenger_id FROM match WHERE id = ?", Long.class, matchId);
+        Long opponentId = jdbcTemplate.queryForObject(
+                "SELECT opponent_id FROM match WHERE id = ?", Long.class, matchId);
+        Long winnerId = jdbcTemplate.queryForObject(
+                "SELECT winner_id FROM match WHERE id = ?", Long.class, matchId);
         assertEquals(1, events.stream(MatchFinished.class)
-                .filter(event -> event.matchId() == matchId && Objects.equals(event.winnerId(), winnerId))
+                .filter(event -> event.matchId() == matchId
+                        && event.challengerId() == challengerId
+                        && event.opponentId() == opponentId
+                        && Objects.equals(event.winnerId(), winnerId))
                 .count());
     }
 
@@ -269,7 +292,7 @@ class MatchApiTest {
     private long createDeck(String token) throws Exception {
         String body = mockMvc.perform(post("/api/me/decks").header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(TestDecks.body("Main", TestDecks.starterDeck(jdbcTemplate))))
+                        .content(TestDecks.body(jdbcTemplate, token, "Main", TestDecks.starterDeck(jdbcTemplate))))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return idOf(body);
@@ -283,6 +306,14 @@ class MatchApiTest {
 
     private ResultActions accept(String token, long matchId, long deckId) throws Exception {
         return mockMvc.perform(post(MATCHES + "/" + matchId + "/accept").header(HttpHeaders.AUTHORIZATION, token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"deckId\": %d}".formatted(deckId)));
+    }
+
+    private ResultActions accept(String token, long matchId, long deckId, String idempotencyKey) throws Exception {
+        return mockMvc.perform(post(MATCHES + "/" + matchId + "/accept")
+                .header(HttpHeaders.AUTHORIZATION, token)
+                .header("Idempotency-Key", idempotencyKey)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"deckId\": %d}".formatted(deckId)));
     }

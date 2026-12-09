@@ -57,6 +57,12 @@ public class Match {
     @JdbcTypeCode(SqlTypes.JSON)
     private String opponentDeckSnapshot;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    private String challengerEffectSnapshot;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    private String opponentEffectSnapshot;
+
     private OffsetDateTime createdAt;
 
     private OffsetDateTime finishedAt;
@@ -107,6 +113,11 @@ public class Match {
         this.opponentDeckSnapshot = opponentSnapshot;
         this.status = MatchStatus.FINISHED;
         this.finishedAt = OffsetDateTime.now();
+    }
+
+    public void recordEffects(String challengerEffects, String opponentEffects) {
+        this.challengerEffectSnapshot = challengerEffects;
+        this.opponentEffectSnapshot = opponentEffects;
     }
 
     public void decline(long userId) {

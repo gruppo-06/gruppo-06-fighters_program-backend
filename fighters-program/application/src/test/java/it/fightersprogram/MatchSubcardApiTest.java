@@ -34,6 +34,7 @@ class MatchSubcardApiTest {
     private static final String OPPONENT_NICKNAME = "msc_bob";
     private static final String SUBCARD = "SC01";
     private static final int SUBCARD_ATK_PERCENT = 12;
+    private static final List<String> KNOWN_EFFECTS = List.of("EF07", "EF13");
 
     private static ResultActions challenge(MockMvc mockMvc, String token, long deckId, String mode)
             throws Exception {
@@ -50,22 +51,33 @@ class MatchSubcardApiTest {
                 .content("{\"deckId\": %d}".formatted(deckId)));
     }
 
-    private static long createDeck(MockMvc mockMvc, JdbcTemplate jdbcTemplate, String token, boolean withSubcards)
-            throws Exception {
+    private static long createDeck(MockMvc mockMvc, JdbcTemplate jdbcTemplate, String token, boolean withSubcards,
+            List<String> effects) throws Exception {
         String body = mockMvc.perform(post("/api/me/decks").header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(body(TestDecks.starterDeck(jdbcTemplate), withSubcards)))
+                        .content(body(TestDecks.starterDeck(jdbcTemplate), withSubcards, effects)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(body, "$.id")).longValue();
     }
 
-    private static String body(List<Long> cardIds, boolean withSubcards) {
+    private static void replaceEffects(JdbcTemplate jdbcTemplate, String nickname, List<String> effectCodes) {
+        jdbcTemplate.update("DELETE FROM user_effect_card WHERE user_id = (SELECT id FROM app_user WHERE nickname = ?)",
+                nickname);
+        effectCodes.forEach(code -> jdbcTemplate.update("""
+                INSERT INTO user_effect_card (user_id, effect_card_id)
+                SELECT u.id, e.id FROM app_user u, effect_card e
+                WHERE u.nickname = ? AND e.code = ?
+                """, nickname, code));
+    }
+
+    private static String body(List<Long> cardIds, boolean withSubcards, List<String> effects) {
         String subcards = withSubcards ? ", \"subcards\": [\"%s\"]".formatted(SUBCARD) : "";
         String cards = cardIds.stream()
                 .map(cardId -> "{\"cardId\": %d, \"copies\": 1%s}".formatted(cardId, subcards))
                 .collect(Collectors.joining(", "));
-        return "{\"name\": \"Main\", \"cards\": [" + cards + "]}";
+        String effectCodes = effects.stream().map(code -> "\"" + code + "\"").collect(Collectors.joining(", "));
+        return "{\"name\": \"Main\", \"cards\": [" + cards + "], \"effects\": [" + effectCodes + "]}";
     }
 
     private static long matchId(String body) {
@@ -102,8 +114,10 @@ class MatchSubcardApiTest {
         void twoPlayersWithADeckEach() throws Exception {
             alice = TestUsers.registerAndLogin(mockMvc, "msc_alice");
             bob = TestUsers.registerAndLogin(mockMvc, OPPONENT_NICKNAME);
-            aliceDeck = createDeck(mockMvc, jdbcTemplate, alice, true);
-            bobDeck = createDeck(mockMvc, jdbcTemplate, bob, false);
+            replaceEffects(jdbcTemplate, "msc_alice", KNOWN_EFFECTS);
+            replaceEffects(jdbcTemplate, OPPONENT_NICKNAME, KNOWN_EFFECTS);
+            aliceDeck = createDeck(mockMvc, jdbcTemplate, alice, true, KNOWN_EFFECTS);
+            bobDeck = createDeck(mockMvc, jdbcTemplate, bob, false, KNOWN_EFFECTS);
         }
 
         @Test

@@ -77,7 +77,7 @@ class DeckApiTest {
         List<Long> deck = new ArrayList<>(TestDecks.cardIds(jdbcTemplate, "Comune", 9));
         deck.add(TestDecks.legendaryCardId(jdbcTemplate, "Euroatlantica"));
 
-        create(alice, TestDecks.body("Borrowed", deck))
+        create(alice, TestDecks.body(jdbcTemplate, alice, "Borrowed", deck))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code", is("INVALID_DECK")))
                 .andExpect(jsonPath("$.details[0]", startsWith("NOT_OWNED")));
@@ -86,7 +86,7 @@ class DeckApiTest {
 
     @Test
     void theNameIsRequired() throws Exception {
-        create(alice, TestDecks.body(" ", TestDecks.starterDeck(jdbcTemplate)))
+        create(alice, TestDecks.body(jdbcTemplate, alice, " ", TestDecks.starterDeck(jdbcTemplate)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -94,7 +94,7 @@ class DeckApiTest {
     void theNameIsUniquePerUser() throws Exception {
         createdDeckId(alice, "Main");
 
-        create(alice, TestDecks.body("Main", TestDecks.starterDeck(jdbcTemplate)))
+        create(alice, TestDecks.body(jdbcTemplate, alice, "Main", TestDecks.starterDeck(jdbcTemplate)))
                 .andExpect(status().isConflict());
     }
 
@@ -103,7 +103,7 @@ class DeckApiTest {
         createdDeckId(alice, "One");
         createdDeckId(alice, "Two");
 
-        create(alice, TestDecks.body("Three", TestDecks.starterDeck(jdbcTemplate)))
+        create(alice, TestDecks.body(jdbcTemplate, alice, "Three", TestDecks.starterDeck(jdbcTemplate)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", is("CONFLICT")));
     }
@@ -113,7 +113,7 @@ class DeckApiTest {
         long deckId = createdDeckId(alice, "Main");
         List<Long> otherDeck = new ArrayList<>(TestDecks.cardIds(jdbcTemplate, "Comune", 10));
 
-        update(alice, deckId, TestDecks.body("Renamed", otherDeck))
+        update(alice, deckId, TestDecks.body(jdbcTemplate, alice, "Renamed", otherDeck))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name", is("Renamed")))
                 .andExpect(jsonPath("$.cards[*].cardId", hasItem(otherDeck.get(9).intValue())));
@@ -123,7 +123,7 @@ class DeckApiTest {
     void anInvalidUpdateKeepsTheSavedDeck() throws Exception {
         long deckId = createdDeckId(alice, "Main");
 
-        update(alice, deckId, TestDecks.body("Broken", TestDecks.cardIds(jdbcTemplate, "Comune", 3)))
+        update(alice, deckId, TestDecks.body(jdbcTemplate, alice, "Broken", TestDecks.cardIds(jdbcTemplate, "Comune", 3)))
                 .andExpect(status().isUnprocessableContent());
         mockMvc.perform(get(DECKS + "/" + deckId).header(HttpHeaders.AUTHORIZATION, alice))
                 .andExpect(jsonPath("$.name", is("Main")))
@@ -165,7 +165,7 @@ class DeckApiTest {
 
         mockMvc.perform(get(DECKS + "/" + deckId).header(HttpHeaders.AUTHORIZATION, bob))
                 .andExpect(status().isNotFound());
-        update(bob, deckId, TestDecks.body("Stolen", TestDecks.starterDeck(jdbcTemplate)))
+        update(bob, deckId, TestDecks.body(jdbcTemplate, bob, "Stolen", TestDecks.starterDeck(jdbcTemplate)))
                 .andExpect(status().isNotFound());
         mockMvc.perform(delete(DECKS + "/" + deckId).header(HttpHeaders.AUTHORIZATION, bob))
                 .andExpect(status().isNotFound());
@@ -180,7 +180,7 @@ class DeckApiTest {
     }
 
     private long createdDeckId(String token, String name) throws Exception {
-        String body = create(token, TestDecks.body(name, TestDecks.starterDeck(jdbcTemplate)))
+        String body = create(token, TestDecks.body(jdbcTemplate, token, name, TestDecks.starterDeck(jdbcTemplate)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(body, "$.id")).longValue();

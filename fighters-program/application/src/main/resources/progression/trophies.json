@@ -1,0 +1,34 @@
+[
+  {
+    "code": "FIRST_WIN",
+    "name": "Prima vittoria",
+    "description": "Vinci la tua prima partita.",
+    "type": "WIN_MATCHES",
+    "target": 1,
+    "rewardCredits": 50
+  },
+  {
+    "code": "WIN_5_MATCHES",
+    "name": "Vinci 5 partite",
+    "description": "Ottieni 5 vittorie nelle partite.",
+    "type": "WIN_MATCHES",
+    "target": 5,
+    "rewardCredits": 100
+  },
+  {
+    "code": "VETERAN",
+    "name": "Veterano",
+    "description": "Gioca un totale di 20 partite.",
+    "type": "PLAY_MATCHES",
+    "target": 20,
+    "rewardCredits": 150
+  },
+  {
+    "code": "COLLECTOR",
+    "name": "Collezionista",
+    "description": "Possiedi almeno 40 carte diverse nella tua collezione.",
+    "type": "COLLECT_CARDS",
+    "target": 40,
+    "rewardCredits": 200
+  }
+]
