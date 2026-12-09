@@ -13,7 +13,9 @@ COPY collection/pom.xml collection/
 COPY identity/pom.xml identity/
 COPY economy/pom.xml economy/
 COPY trading/pom.xml trading/
+COPY cosmetics/pom.xml cosmetics/
 COPY matches/pom.xml matches/
+COPY progression/pom.xml progression/
 COPY application/pom.xml application/
 
 RUN chmod +x mvnw
@@ -25,7 +27,9 @@ COPY collection/src collection/src
 COPY identity/src identity/src
 COPY economy/src economy/src
 COPY trading/src trading/src
+COPY cosmetics/src cosmetics/src
 COPY matches/src matches/src
+COPY progression/src progression/src
 COPY application/src application/src
 
 RUN --mount=type=cache,target=/root/.m2 \
