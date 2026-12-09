@@ -1,0 +1,13 @@
+**/target
+.idea
+.vscode
+*.iml
+.env
+.env.*
+data/
+compose.yaml
+logs
+**/logs
+*.log
+.git
+.gitignore
